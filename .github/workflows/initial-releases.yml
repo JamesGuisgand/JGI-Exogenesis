@@ -1,0 +1,53 @@
+name: Préversions historiques de JGI Exogenesis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/initial-releases.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'JamesGuisgand/JGI-Exogenesis' && github.event.before == '40a9447c128f2e4014439a5fb56b5e67b05108c9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Publier uniquement les trois versions vérifiées
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          export GH_REPO=JamesGuisgand/JGI-Exogenesis
+          export GH_HOST=github.com
+          publish() {
+            local tag="$1" sha="$2" title="$3" html="$4" zip="JGI-Exogenesis-${1#v}.zip"
+            echo "$tag · $sha"
+            gh api "repos/$GH_REPO/git/commits/$sha" --jq .sha | grep -Fx "$sha"
+            if ! gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha >current 2>/dev/null; then
+              gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$sha" --jq .object.sha >current
+            fi
+            grep -Fx "$sha" current
+            if ! gh release view "$tag" --repo "$GH_REPO" --json isPrerelease >release.json 2>/dev/null; then
+              gh release create "$tag" --repo "$GH_REPO" --verify-tag --prerelease --title "JGI Exogenesis $tag — $title" --notes "Préversion historique de $title. [Tests de publication](https://github.com/$GH_REPO/blob/$sha/verification/publication-${tag#v}.txt) · [SHA-256](https://github.com/$GH_REPO/blob/$sha/verification/SHA256SUMS-${tag#v})."
+            fi
+            gh release view "$tag" --repo "$GH_REPO" --json isPrerelease --jq .isPrerelease | grep -Fx true
+          }
+          publish v0.1.0-alpha.1 b18100679b87272083100614937635f5cf427979 Genesis Exogenesis.html
+          publish v0.2.0-alpha.1 61be1771667483fe4ebef1acb00d8600917dbd42 'Industrial Genesis' Exogenesis-V0.2.html
+          publish v0.3.0-alpha.1 40a9447c128f2e4014439a5fb56b5e67b05108c9 'Atmospheric Genesis' Exogenesis-V0.3.html
+          asset() {
+            local tag="$1" file="$2" blob="$3" digest="$4"
+            if gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fx "$file"; then return; fi
+            until gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/git/blobs/$blob" >"$file"; do
+              sleep 25
+            done
+            echo "$digest  $file" | sha256sum --check
+            gh release upload "$tag" "$file" --repo "$GH_REPO"
+          }
+          asset v0.1.0-alpha.1 Exogenesis.html 300b882a9b9ea746bc5974bb939bb028cab1fe32 ddc6409353215a684960258fc208fb3fb79adbcede6e91056a6d4e1586b3d467
+          asset v0.1.0-alpha.1 JGI-Exogenesis-0.1.0-alpha.1.zip fbb0fa5fbb2dde747483465b8b5c1436bf8b289c 8a5b0ddec71e8972611d3285724a96e4cc291a3868251bffccea4f0235bb35ad
+          asset v0.2.0-alpha.1 Exogenesis-V0.2.html 33669128b6a41b747df0aa9a7ee58c9cf77311d0 1cd389a0ecc9303ba9f52036350ab72334356e6c3b237365bbbc26495268a74a
+          asset v0.2.0-alpha.1 JGI-Exogenesis-0.2.0-alpha.1.zip 37efc583bb1ea2d02f1e6225a14021eda6f48e31 0f8d6f1f49169aeb0e5af39d2d41178c40c2f3bfef747d913794f07186b4601b
+          asset v0.3.0-alpha.1 Exogenesis-V0.3.html 0b175ecba2a784783a3f423d24921cde02367dbe 489e9e65713b8eb5f1719f5035d5c61bd0eb9aa6b57de7350735b073473b0a5a
+          asset v0.3.0-alpha.1 JGI-Exogenesis-0.3.0-alpha.1.zip e7151c66ff71f1b8faef6227f71e604b29d96e53 d4a62e8cc10f05af35567e190f5deaa9d9ef522fdf782dceb28050623de87f15
