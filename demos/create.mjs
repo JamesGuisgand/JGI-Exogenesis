@@ -1,17 +1,29 @@
 import { writeFileSync } from "node:fs";
 import { initial, H, site } from "../src/data.ts";
-import { jump } from "../src/engine.ts";
-for (const [i, name] of ["Mars", "Lune", "Terre", "Crise"].entries()) {
-  const g = initial(i, 0);
-  g.tech.push(0);
-  if (i < 2) {
-    g.sites.push(site(3, 0));
-    g.rules.push({ key: 2, above: true, target: 55125 });
-  } else {
-    g.tech.push(2);
-    g.sites.push(site(5, 0));
-    jump(g, 36 * H);
+import { run } from "../src/engine.ts";
+import { buy, transfer } from "../src/trade.ts";
+import { warehouse } from "../src/ledger.ts";
+import { encode, restore } from "../src/save.ts";
+import { keys } from "../src/buildings.ts";
+for (const [w, name] of [
+  [4, "Mars-MOXIE"],
+  [5, "Lune-Export"],
+  [6, "Terre-Sabatier"],
+]) {
+  const g = initial(w, 0);
+  if (w === 6) {
+    g.cities.push({ id: "c1", name: "Delta", lon: 0.7, lat: -0.23 });
+    g.ind.stores.push(warehouse(1));
+    transfer(g, 0, 1, "water", 500000);
+    g.tech.push(0);
+    for (const key of ["electro", "sabatier", "solar", "bus"])
+      g.sites.push(site(keys.indexOf(key), 0));
   }
+  run(g, 12 * H);
+  if (w === 5 && buy(g, 0, 2, "fe", 20000, true)) throw Error("Export");
+  if (w === 6 && buy(g, 0, 1, "al", 50000, false, true)) throw Error("Import");
   g.paused = true;
-  writeFileSync("demos/" + name + ".json", JSON.stringify(g, null, 2));
+  const data = encode(g);
+  restore(data);
+  writeFileSync("demos/" + name + ".json", data);
 }

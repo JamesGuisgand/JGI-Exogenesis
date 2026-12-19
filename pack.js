@@ -44,4 +44,4 @@ let html = read("dist/index.html", "utf8")
       ) +
       "</script>",
   );
-write("Exogenesis.html", html);
+write("Exogenesis-V0.2.html", html);

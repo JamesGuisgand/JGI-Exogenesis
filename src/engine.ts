@@ -1,3 +1,8 @@
+import { processHour, telemetry } from "./factory.ts";
+import { deliver, nextDue } from "./trade.ts";
+import { levels } from "./ledger.ts";
+import { keys } from "./buildings.ts";
+import { recipes, allowed, ids } from "./chemistry.ts";
 import { type Game, H, profiles, site, worlds } from "./data.ts";
 import { buildings as b } from "./buildings.ts";
 import { tech } from "./tech.ts";
@@ -15,10 +20,20 @@ export const values = (g: Game) => [
   +g.logs.some(([t, m]) => t === g.t && m.startsWith("⚒")),
   +g.logs.some(([t, m]) => t === g.t && m.startsWith("⚗")),
   +!!g.event,
-  oxygen(g.p / H),
+  g.ind
+    ? oxygen(g.w === 6 ? 100000 : 54000) + g.ind.habitat.o2 * 0.08
+    : oxygen(g.p / H),
   regional(g),
+  ...(g.ind ? telemetry(g) : []),
 ];
 export function goals(g: Game) {
+  if (g.ind)
+    return [
+      [g.pop, 150],
+      [g.ind.produced / 1000, 100],
+      [g.ind.trade, 500],
+      [g.cities.length, 2],
+    ];
   return [
     [g.pop, g.w === 1 ? 150 : 200],
     [g.p / H, g.w === 1 ? 70000 : 80000],
@@ -30,25 +45,39 @@ export function order(g: Game, id: number, city = 0, u = -1, commit = true) {
   const r = id < 0,
     i = r ? ~id : id,
     pr = r ? tech[i][1] : b[i][7];
-  const cost = r ? 900 + i * 250 : b[i][1],
-    hours = (r ? 5 + i * 2 : b[i][2]) * profiles[g.d].duration;
+  const cost = Math.ceil(
+      (r ? 900 + i * 250 : b[i][1]) * (g.ind ? [1, 1.15, 1.4][g.d] : 1),
+    ),
+    hours = Math.ceil(
+      ((r ? 5 + i * 2 : b[i][2]) * profiles[g.d].duration) /
+        (r && g.ind ? 1 + levels(g, "lab") * 0.25 : 1),
+    );
+  const choices = Object.values(recipes).filter((x) => x.machine === keys[i]);
   const error =
-    g.jobs.length >= 500 ||
-    (!r &&
-      u < 0 &&
-      g.sites.length +
-        g.jobs.filter((j) => j.id >= 0 && j.upgrade < 0).length >=
-        500)
-      ? "Limite technique|Technical limit"
-      : pr >= 0 && !g.tech.includes(pr)
-        ? tech[Number(pr)][0]
-        : r && (g.tech.includes(i) || g.jobs.some((j) => j.id === id))
-          ? "Déjà lancé|Already started"
-          : u >= 0 && g.jobs.some((j) => j.upgrade === u)
-            ? "En cours|In progress"
-            : g.money < cost * H
-              ? "Fonds insuffisants|Insufficient funds"
-              : "";
+    !r &&
+    ((!g.ind && id >= 9) ||
+      (g.ind &&
+        choices.length &&
+        !choices.some((x) => allowed(x, g.ind!.mode))))
+      ? "Mode"
+      : !r && g.w === 5 && keys[i] === "collector"
+        ? "Exosphère|Exosphere"
+        : g.jobs.length >= 500 ||
+            (!r &&
+              u < 0 &&
+              g.sites.length +
+                g.jobs.filter((j) => j.id >= 0 && j.upgrade < 0).length >=
+                500)
+          ? "Limite technique|Technical limit"
+          : pr >= 0 && !g.tech.includes(pr)
+            ? tech[Number(pr)][0]
+            : r && (g.tech.includes(i) || g.jobs.some((j) => j.id === id))
+              ? "Déjà lancé|Already started"
+              : u >= 0 && g.jobs.some((j) => j.upgrade === u)
+                ? "En cours|In progress"
+                : g.money < cost * H
+                  ? "Fonds insuffisants|Insufficient funds"
+                  : "";
   if (commit && !error && pay(g, cost))
     g.jobs.push({ id, city, upgrade: u, end: g.t + hours * H });
   return { error, cost, hours };
@@ -60,20 +89,24 @@ function complete(g: Game) {
       log(g, "⚗ " + tech[~j.id][0]);
     } else {
       if (j.upgrade >= 0) g.sites[j.upgrade].level++;
-      else g.sites.push(site(j.id, j.city));
+      else g.sites.push(site(j.id, j.city, g.ind?.mode));
       log(g, "⚒ " + b[j.id][0]);
     }
   }
   g.jobs = g.jobs.filter((j) => j.end > g.t);
 }
 export function settle(g: Game) {
-  const v = values(g);
+  const v = g.sites.some((s) => s.auto) ? values(g) : [];
   for (let s of g.sites)
     if (s.auto) {
-      if (v[s.key] <= s.low) s.on = !s.invert;
-      else if (v[s.key] >= s.high) s.on = s.invert;
+      const local =
+        s.key >= 14 && s.key < 14 + ids.length && g.ind
+          ? g.ind.stores[s.city].stock[ids[s.key - 14]] / 1000
+          : v[s.key];
+      if (local <= s.low) s.on = !s.invert;
+      else if (local >= s.high) s.on = s.invert;
     }
-  const current = values(g);
+  const current = g.rules.length ? values(g) : [];
   const hits = g.rules.map((r) =>
     r.above ? current[r.key] >= r.target : current[r.key] <= r.target,
   );
@@ -111,10 +144,11 @@ export function run(g: Game, ms: number) {
       end - g.t,
       H - (g.t % H),
       ...g.jobs.map((j) => j.end - g.t),
+      nextDue(g) - g.t,
       g.until ? g.until - g.t : Infinity,
     );
     const a = [g.money, g.water, g.p, g.bio],
-      caps = [1e9, 1e7, 100000, 1000];
+      caps = [1e9, g.ind ? Number.MAX_SAFE_INTEGER / H : 1e7, 100000, 1000];
     function cross(k: number, x: number) {
       if (k === 9) {
         k = 2;
@@ -134,7 +168,7 @@ export function run(g: Game, ms: number) {
         dt = Math.min(dt, Math.max(1, Math.ceil(delta - 1e-6)));
     }
     cross(1, 0);
-    if (!g.won) {
+    if (!g.won && !g.ind) {
       const objectives = goals(g);
       cross(2, objectives[1][1]);
       cross(3, objectives[2][1]);
@@ -149,12 +183,15 @@ export function run(g: Game, ms: number) {
       Math.min(caps[k] * H, Math.max(0, x + r[k] * dt)),
     );
     g.t += dt;
+    if (g.ind) deliver(g);
+    const result = g.ind && g.t % H === 0 ? processHour(g) : null;
     complete(g);
     if (g.t % H === 0) {
       const now = flux(g);
-      migrate(g, now.cap, now.power);
+      if (result) migrate(g, result.hab, result.short ? -1 : 0);
+      else migrate(g, now.cap, now.power);
       hazard(g);
-      resupply(g);
+      if (!g.ind) resupply(g);
       if (g.t % (6 * H) === 0) {
         g.history.push([g.t, ...values(g)]);
         if (g.history.length > 120) g.history.shift();

@@ -1,6 +1,14 @@
-# Publication historique · 0.1.0-alpha.1 — Genesis
+# Publication historique · 0.2.0-alpha.1 — Industrial Genesis
 
 Import du 19 décembre 2026. Les fichiers sources du jeu sont inchangés. Les rapports de validation et les règles de contribution sont ajoutés lors de la publication.
+
+# 0.2.0-alpha.1 · Industrial Genesis · 17 décembre 2026
+- Trois départs en 2400 et quatre campagnes historiques. Sélection indépendante de la difficulté économique et du profil scientifique.
+- 29 ressources, 30 types de bâtiments, 19 recettes, bilan des atomes pour les sept réactions définies par espèces. Priorités, batterie, conversion, stocks locaux et consolidés.
+- Six liaisons interplanétaires, commandes répétées, fractionnement, annulation et règlement à réception. Capacité de fret et d’entreposage. Automatisation locale.
+- Interface Industrie, calculs de matière, autonomie, coût, énergie et projet atmosphérique. Trois exemples industriels supplémentaires.
+- Sauvegardes v2 et migration explicite. PWA et Android synchronisés. Pas de binaire Android validé.
+- 57 tests de simulation, campagnes avec 36 combinaisons et deux tailles d’écran Chromium.
 
 # 0.1.0-alpha.1 · 17 décembre 2026
 Première version de développement web, indépendante de tout serveur de jeu. Quatre scénarios, neuf installations, cinq recherches, migrations et événements. Reprise chronologique, pauses, prévisions et sauvegardes JSON v1. Interface FR/EN, PWA et projet Android Capacitor. Le format v0 est un schéma de test, aucune ancienne édition commerciale n’est requise.

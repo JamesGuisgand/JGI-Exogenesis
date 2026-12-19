@@ -9,6 +9,9 @@ Exécuter npm ci, npm test et npm run build avec Node 24. Les contributions orig
 - Traduction. Les chaînes suivent français|anglais et les noms identiques ont une seule version. Pour une troisième langue, remplacer en par un indice dans App, étendre tr, le sélecteur et les libellés, vérifier les retours à la ligne à 360 px.
 - Sauvegarde. Incrémenter v dans initial, ajouter une étape à restore, garder une fixture et vérifier lecture, export et relecture.
 
+## Complément industriel
+Créer les marchandises avec une clé immuable dans goods. Ajouter les espèces dans atoms et renseigner les nombres d’atomes. Pour chaque réaction, fournir deux côtés en coefficients molaires et un nombre de moles par lot. Une recette de traitement physique sans molécule référencée est définie en grammes. Une incohérence de masse lève une erreur à l’import du catalogue. Renseigner les sources, la validité, la maturité, le coût et les limites. Utiliser des lots dont la conversion produit des grammes entiers dans tous les profils. Ajouter les types de sites après les neuf historiques et définir leur identifiant dans buildings.ts. Ne pas déplacer les mesures sans migration. Tester les recettes, la visibilité par mode, les stocks vides, la saturation d’un seul sous-produit, le manque de puissance et un redémarrage.
+
 
 ## Contributions sur GitHub
 

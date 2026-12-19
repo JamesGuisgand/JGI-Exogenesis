@@ -1,0 +1,219 @@
+import { type Game, H, profiles } from "./data.ts";
+import {
+  type Mix,
+  ids,
+  goods,
+  recipes,
+  allowed,
+  batch,
+  total,
+} from "./chemistry.ts";
+import { buildings as b } from "./buildings.ts";
+import {
+  move,
+  capacity,
+  levels,
+  capBattery,
+  line,
+  sumStock,
+} from "./ledger.ts";
+import { routeGas } from "./trade.ts";
+import { demand } from "./population.ts";
+type Site = Game["sites"][number];
+export function fixed(s: Pick<Site, "id" | "level">, d: number) {
+  return Math.ceil(
+    (s.id === 4 ? 8 : -b[s.id][5]) * s.level * [0.65, 1, 1.35][d],
+  );
+}
+export const draw = (s: Site) =>
+  s.level * (recipes[s.recipe]?.kw ?? Math.max(0, -b[s.id][3]));
+export const value = (m: Mix) =>
+  Object.entries(m).reduce((sum, [k, n]) => sum + (goods[k][1] * n) / 1000, 0);
+export function grid(g: Game) {
+  const generation = Math.max(
+    0,
+    g.sites.reduce(
+      (v, s) => v + (s.on ? s.level * Math.max(0, b[s.id][3]) : 0),
+      0,
+    ) - (g.event ? 50 : 0),
+  );
+  const a = g.ind!,
+    battery = Math.min(a.stores[0].battery, capBattery(g));
+  const available = Math.min(
+    line(g),
+    generation + Math.floor((battery * 0.9) / 1000),
+  );
+  return { generation, available, battery };
+}
+export function budget(g: Game) {
+  const tax = Math.floor(g.pop / 3),
+    fund = profiles[g.d].subsidy;
+  let cap = 0,
+    due = 0,
+    load = 0;
+  for (const s of g.sites)
+    if (s.on) {
+      cap += b[s.id][6] * s.level;
+      due += fixed(s, g.d);
+      load += draw(s);
+    }
+  const power = grid(g).available - load;
+  return {
+    power,
+    cap,
+    tax,
+    fund,
+    due,
+    sales: 0,
+    rates: [fund + tax - due, 0, 0, 0],
+  };
+}
+export function telemetry(g: Game) {
+  const a = g.ind!;
+  const kg = ids.map((k) => sumStock(g, k) / 1000);
+  return [
+    +(a.received === g.t),
+    a.blocked,
+    budget(g).due,
+    ...kg,
+    ...ids.map(
+      (k, j) =>
+        (kg[j] * 100000) /
+        a.stores.reduce((n, _, i) => n + capacity(g, i, k), 0),
+    ),
+  ];
+}
+// Une clôture par heure, lots atomiques. Aucun stock intermédiaire fictif.
+export function processHour(g: Game) {
+  const a = g.ind!,
+    central = a.stores[0],
+    { generation, available, battery } = grid(g);
+  let remaining = available,
+    green = 0,
+    recycle = 0,
+    hab = 0;
+  a.blocked = 0;
+  for (const s of a.stores) for (const k of ids) s.in[k] = s.out[k] = 0;
+  for (const s of [...g.sites].sort((a, b) => a.priority - b.priority)) {
+    const l = a.stores[s.city],
+      r = recipes[s.recipe],
+      power = draw(s);
+    s.actual = 0;
+    s.draw = 0;
+    s.margin = 0;
+    const fail = (why: string) => {
+      s.status = why;
+      a.blocked++;
+    };
+    if (!s.on) {
+      s.status = "OFF";
+      continue;
+    }
+    s.margin = -fixed(s, g.d);
+    if (power > remaining) {
+      fail("kW");
+      continue;
+    }
+    if (r) {
+      if (!allowed(r, a.mode) || r.machine !== s.kind) {
+        fail("Mode");
+        continue;
+      }
+      const m = batch(r, s.level, a.mode),
+        pool =
+          r.source === "geo" ? l.geo : r.source === "air" ? a.air : l.stock;
+      const missing = Object.keys(m.input).find((k) => pool[k] < m.input[k]);
+      if (missing) {
+        fail("− " + missing);
+        continue;
+      }
+      const full = Object.keys(m.output).find(
+        (k) => l.stock[k] + m.output[k] > capacity(g, s.city, k),
+      );
+      if (full) {
+        fail("Max · " + full);
+        continue;
+      }
+      for (const [k, q] of Object.entries(m.input)) {
+        if (r.source) {
+          pool[k] -= q;
+          if (r.source === "air") a.captured[k] += q;
+        } else {
+          move(g, l, k, -q, l.id, r.id);
+          l.out[k] += q;
+        }
+      }
+      for (const [k, q] of Object.entries(m.output)) {
+        move(g, l, k, q, r.id, l.id);
+        l.in[k] += q;
+        if (k === "o2") a.produced += q;
+      }
+      s.actual = total(m.output);
+      s.margin += value(m.output) - (r.source ? 0 : value(m.input));
+    } else if (s.kind === "gas") {
+      const factor = Math.min(s.level, Math.floor((100000 - g.p / H) / 353));
+      if (!factor || l.stock.o2 < 1000 * factor || l.stock.n2 < 3000 * factor) {
+        fail("O₂ / N₂ / Pa");
+        continue;
+      }
+      for (const [k, q] of Object.entries({
+        o2: 1000 * factor,
+        n2: 3000 * factor,
+      })) {
+        routeGas(g, s.city, k, q, true);
+        l.out[k] += q;
+      }
+    } else if (s.kind === "green") {
+      const q = 2000 * s.level;
+      if (l.stock.water < q) {
+        fail("− water");
+        continue;
+      }
+      move(g, l, "water", -q, l.id, "Serre");
+      l.out.water += q;
+      a.consumed.water += q;
+      green += s.level;
+    } else if (s.kind === "recycle") recycle += s.level;
+    else if (s.kind === "hab" || s.kind === "bunker")
+      hab += b[s.id][6] * s.level;
+    remaining -= power;
+    s.draw = power;
+    s.margin -= power * 0.05;
+    s.status = "OK";
+  }
+  const used = available - remaining;
+  const discharge = Math.ceil((Math.max(0, used - generation) * 1000) / 0.9);
+  const charging = Math.min(
+    Math.max(0, generation - used) * 1000,
+    Math.floor((capBattery(g) - battery) / 0.9),
+    Math.max(0, line(g) - used) * 1000,
+  );
+  const stored = Math.floor(charging * 0.9);
+  central.loss +=
+    discharge -
+    Math.max(0, used - generation) * 1000 +
+    charging -
+    stored +
+    central.battery -
+    battery;
+  central.battery = battery + stored - discharge;
+  central.discard += Math.max(0, generation - used) * 1000 - charging;
+  central.feed += generation * 1000;
+  central.load += used * 1000;
+  central.power = used;
+  a.energy += generation;
+  a.spent += used;
+  g.money = Math.max(0, g.money - (used * 50000 * H) / 1000000);
+  let need = demand(g.pop, recycle) * 1000;
+  for (const l of a.stores) {
+    const q = Math.min(need, l.stock.water);
+    if (q) {
+      move(g, l, "water", -q, l.id, "Habitat");
+      a.consumed.water += q;
+      l.out.water += q;
+      need -= q;
+    }
+  }
+  g.bio = Math.min(1000 * H, g.bio + green * 5 * H);
+  return { hab, short: need > 0 };
+}

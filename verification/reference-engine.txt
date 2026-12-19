@@ -1,0 +1,42 @@
+
+> jgi-exogenesis@0.1.0-alpha.1 test
+> node --test tests/*.ts
+
+✔ 55125 Pa exact +24h open (30.916542ms)
+✔ 55125 Pa exact +24h closed (0.862258ms)
+✔ 55125 Pa exact +24h suspended (0.345216ms)
+✔ real deadline 18:35 Paris and travel (19.910578ms)
+✔ calendar, leap day and speed (192.412315ms)
+✔ backwards clock (2.081376ms)
+✔ first stop with AND/OR (0.391162ms)
+✔ auto hysteresis and segmented integration (20.310533ms)
+✔ save migration, corrupted write and invalid import (4.380579ms)
+✔ budget, electricity and partial pressure (0.38059ms)
+✔ reference parameters and isolated science helpers (0.234673ms)
+✔ offline operations, incident, pause and completion (4.774944ms)
+✔ victory 0/0 (5.32697ms)
+✔ victory 0/1 (3.196095ms)
+✔ victory 0/2 (3.962755ms)
+✔ victory 1/0 (1.80667ms)
+✔ victory 1/1 (2.26464ms)
+✔ victory 1/2 (3.427031ms)
+✔ victory 2/0 (1.636392ms)
+✔ victory 2/1 (1.659671ms)
+✔ victory 2/2 (2.323442ms)
+✔ victory 3/0 (1.339242ms)
+✔ victory 3/1 (2.438325ms)
+✔ victory 3/2 (2.396013ms)
+✔ five years and bounds (236.813332ms)
+✔ CO₂ mass balance and pressure scale (0.300332ms)
+✔ relief event depends on stocks (0.486228ms)
+✔ real pause to the millisecond (0.096381ms)
+✔ Earth uses percentage points at start and thermal crossing (0.459267ms)
+✔ Earth 2090 is a separate hypothesis (0.06645ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1090.350741

@@ -1,11 +1,14 @@
-# Plan de développement
-1. Délimiter les scénarios, les ordres de grandeur et les unités. Isoler les hypothèses.
-2. Boucle facile complète avec plusieurs parties et arrêts gratuits. Vérifier la victoire sur chaque scénario.
-3. Stabiliser par tests de reprise, d’import et de navigateur. Valider ensuite APK et AAB sur appareils, mesures mémoire et batterie, sauvegardes natives et accessibilité.
-4. Avant V1, revue bibliographique par modèle, traçabilité et jeu de référence. Ajouter les réservoirs de gaz, transport, bilan radiatif régional, hydrologie, dose, biomes et filières industrielles. Introduire les modes Normal puis Réaliste uniquement après validation des bilans et sensibilités.
-5. Validation externe des hypothèses et des incertitudes, comparaisons aux observations, tests longs et régressions multi-appareils.
+# Feuille de route
+
+- V0.1. Référence conservée dans Git. Quatre scénarios classiques, globe, sauvegardes et contrôle du temps.
+- V0.2. Industrial Genesis. Campagnes en 2400 avec stocks physiques et marché interplanétaire. Stabilisation Android et tests en parties longues à poursuivre.
+- V0.3. Atmosphère multi-espèces, réservoirs globaux et volumes d’habitat. Aucune conversion automatique entre production de gaz et pression globale.
+- V0.4. Transferts thermiques, hydrologie, régions, aérogels et sensibilité climatique.
+- V0.5 à V1.0. Biosphère, maintenance, flux de population et revue scientifique comparative. Conserver une base légère pour téléphone.
+- V2 PC. Campagne 2026, nations, régions hexagonales, logistique simultanée de plusieurs mondes. Préparation des identifiants seulement dans cette version.
+- V3. Exploration FPS facultative à étudier après la gestion territoriale.
 
 
 ## Suivi de publication
 
-Ce document conserve la feuille de route de Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.
+Ce document conserve la feuille de route de Industrial Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.

@@ -1,10 +1,10 @@
-# JGI Exogenesis · 0.1.0-alpha.1
+# JGI Exogenesis · Industrial Genesis · 0.2.0-alpha.1
 
-## Import de Genesis · 0.1.0-alpha.1
+## Import de Industrial Genesis · 0.2.0-alpha.1
 
-Le dépôt officiel est [JamesGuisgand/JGI-Exogenesis](https://github.com/JamesGuisgand/JGI-Exogenesis). Cet instantané est issu des sources de la distribution originale. Son identifiant Git d’archive est `c672387a96a309a03c7f3866886aeb4eae1c5948`. Les commits publics d’import sont datés de la publication. Les références d’archive identifient la provenance et ne sont pas des liens vers les commits publics.
+Le dépôt officiel est [JamesGuisgand/JGI-Exogenesis](https://github.com/JamesGuisgand/JGI-Exogenesis). Cet instantané est issu des sources de la distribution originale. Son identifiant Git d’archive est `92776c5390f0c43876c6de5f27ea947dc7707df2`. Les commits publics d’import sont datés de la publication. Les références d’archive identifient la provenance et ne sont pas des liens vers les commits publics.
 
-Les 30 tests moteur sont passés. La compilation a reproduit le HTML original à l’octet près. Les essais Chromium à 1 440 px et à 390 px en émulation tactile, y compris la PWA hors connexion, ont réussi. [Rapport des essais](verification/publication-0.1.0-alpha.1.txt) · [Empreintes des livrables](verification/SHA256SUMS-0.1.0-alpha.1).
+Les 57 tests moteur sont passés. La compilation a reproduit le HTML original à l’octet près. Les essais Chromium à 1 440 px et à 390 px en émulation tactile, y compris la PWA hors connexion, ont réussi. [Rapport des essais](verification/publication-0.2.0-alpha.1.txt) · [Empreintes des livrables](verification/SHA256SUMS-0.2.0-alpha.1).
 
 Pour reconstruire depuis Git avec Node.js 24, exécuter `npm ci`, `npm test` puis `npm run build`. Les fichiers compilés et les bundles Git des distributions sont exclus de l’arbre de sources. Les mentions de fichiers fournis dans le ZIP concernent la distribution originale. Voir [AGENTS.md](AGENTS.md) avant toute contribution.
 
@@ -12,13 +12,28 @@ Pour reconstruire depuis Git avec Node.js 24, exécuter `npm ci`, `npm test` pui
 Jeu de gestion planétaire libre en français et anglais. Aucun compte, publicité, paiement ou appel à un service de jeu. Code AGPL-3.0-only. Le projet est une première alpha jouable. La V1 scientifique est à construire.
 
 ## Jouer
-Pour essayer directement le jeu sur ordinateur, ouvrir Exogenesis.html dans un navigateur moderne autorisant le stockage local. Les règles de stockage file:// dépendent du navigateur. Pour smartphone et installation hors ligne, privilégier la PWA.
+Pour essayer directement le jeu sur ordinateur, ouvrir Exogenesis-V0.2.html dans un navigateur moderne autorisant le stockage local. Les règles de stockage file:// dépendent du navigateur. Pour smartphone et installation hors ligne, privilégier la PWA.
 
-L’interface démarre sur Mars. Archives ouvre les quatre scénarios et les trois profils. La roue dentée donne accès à la langue, au rendu réduit et à la température en kelvins. Tourner la sphère par glissement, zoomer par pincement, cliquer sur une balise pour gérer sa ville. Le viseur recentre la colonie active. Les cartes de minerais et de température sont des indices fictifs dérivés du relief.
+La première partie commence sur Mars en 2400. Archives propose trois campagnes de 2400 et quatre scénarios historiques. La roue dentée donne accès à la langue, au rendu réduit et à la température en kelvins. Tourner la sphère par glissement, zoomer par pincement, cliquer sur une balise pour gérer sa ville. Le viseur recentre la colonie active. Les cartes de minerais et de température sont des indices fictifs dérivés du relief.
 
 Pour une première partie, suivre GAME_DESIGN.md. Les panneaux Construction et Recherche proposent une prévision à 24 h, calculée sans pause programmée sur une copie. Le temps continue dans les menus sauf en pause. Les dates internes sont UTC. Les échéances réelles sont saisies en heure locale puis enregistrées comme instants absolus. Les seuils de pression sont en Pa, le tableau de bord affiche des kPa.
 
 **Essai immédiat de la pause**. Dans Archives, importer demos/Mars.json. La partie est en pause, la station de gaz est déjà construite et la règle est armée. Dans Temps, avancer de 1 jour. Vérifier 04:30 et 55 125 Pa dans les statistiques. L’avance manuelle fonctionne même en pause. Reprendre pour poursuivre. La Lune et les deux Terres ont aussi leurs exemples. L’import crée une nouvelle partie.
+
+## Première production en 2400
+
+Ouvrir **Industrie → Stocks** puis choisir **Avancer au lot**. Sur Mars, au profil prospectif, le collecteur prélève 12 kg de CO₂ extérieur. L’usine en convertit 7,92 kg et stocke 2,88 kg d’O₂ et 5,04 kg de CO. Les 4,08 kg de CO₂ restants sont disponibles pour le lot suivant. Surveiller le CO, dont la saturation immobilise MOXIE.
+
+Dans **Marché**, choisir une destination, **Exporter**, Oxygène et 80 kg. Le fret est débité tout de suite et la vente encaissée à réception. Dans **Temps**, créer une règle Livraison avant d’avancer. Pour acheter de l’électronique sur Mars, sélectionner Terre comme fournisseur. L’importation consomme un quota commun à cette route et à ses exportations. **Ateliers** ouvre le réglage de priorité, l’amélioration, la recette et les seuils automatiques. **Budget** distingue les ventes payées de la marge théorique. Le **Labo** calcule les masses et les besoins d’énergie sans lancer de machine.
+
+Les trois démos suivantes sont en pause et s’importent dans Archives. Une avance manuelle reste disponible en pause.
+- demos/Mars-MOXIE.json contient 12 lots martiens avec captage et production d’O₂.
+- demos/Lune-Export.json contient une chaîne régolithe, tri et raffinage. 20 kg de fer sont en transit vers la Terre.
+- demos/Terre-Sabatier.json contient deux colonies, une liaison commerciale récurrente depuis la Lune et les réactifs de Sabatier.
+
+## Reprendre le développement
+
+Le dossier src contient le code TypeScript. Consulter AGENTS.md et PROGRESS.md. Le fichier history.bundle, fourni dans la distribution ZIP, contient les points de reprise Git. Pour retrouver le dépôt, exécuter git clone history.bundle exogenesis-git depuis le dossier extrait. Le tag v0.1.0-alpha.1 contient la référence initiale avec le HTML. La copie de travail de la V0.2 peut être utilisée directement sans restauration de Git.
 
 ## Développement et tests
 Node.js 24 et npm. Depuis le répertoire extrait, exécuter les commandes suivantes.
@@ -31,7 +46,7 @@ npm run build
 npx vite preview
 ```
 
-Le build crée dist/ et Exogenesis.html. Le serveur de développement et la prévisualisation sont deux commandes persistantes à utiliser séparément. Python avec numpy, scipy et Pillow n’est nécessaire que pour recréer les textures par python terrain.py. Pour régénérer les sauvegardes, lancer node demos/create.mjs.
+Le build crée dist/ et Exogenesis-V0.2.html. Le serveur de développement et la prévisualisation sont deux commandes persistantes à utiliser séparément. Python avec numpy, scipy et Pillow n’est nécessaire que pour recréer les textures par python terrain.py. Pour régénérer les sauvegardes, lancer node demos/create.mjs.
 
 Pour rejouer les essais navigateur après compilation, lancer python3 -m http.server 8144 --directory dist dans un terminal puis CHROMIUM=/chemin/vers/chromium node tests/web.mjs dans un autre. Le test utilise un profil temporaire Playwright et ouvre uniquement le contenu local du projet. Les captures de diagnostic sont écrites dans /tmp.
 
@@ -66,7 +81,11 @@ cd android
 Sous Windows utiliser gradlew.bat. L’APK de test est attendu dans app/build/outputs/apk/debug/app-debug.apk depuis android/. Le bundle se trouve sous app/build/outputs/bundle/release/. Pour un AAB signé, ouvrir le projet avec npx cap open android depuis la racine et utiliser Generate Signed Bundle / APK, puis Android App Bundle avec une clé détenue localement. Aucun secret de signature dans le dépôt. Répéter la synchronisation après chaque build web. Aucun service Google requis par le moteur.
 
 ## État de validation
-30 tests moteur, compilation TypeScript/Vite, synchronisation Capacitor et navigation Chromium à 1 440 et 390 px effectués. Redémarrage hors réseau à 390 px, persistance de recherche et import de démonstration vérifiés. Pas d’essais sur téléphone physique ni de validation Docker. L’essai Gradle a échoué pendant le téléchargement de la distribution (certificat TLS) et le SDK manque. Aucun APK ou AAB n’est fourni. Le téléchargement de sauvegarde dans WebView reste à tester.
 
-## Limites à connaître
-Le modèle commun reste simplifié dans tous les profils. Pas de conservation globale des matières, de biosphère détaillée, de stockage industriel complet ou de transport interplanétaire. Voir SCIENCE.md et SOURCES.md. Les événements suivent un calendrier déterministe. Une sauvegarde de secours est conservée lorsque le quota le permet. Éviter deux onglets modifiant la même partie. La reprise utilise l’horloge locale, sans serveur de temps. Un recul ou plus de 50 années simulées de rattrapage déclenchent une pause de précaution sans appliquer l’intervalle suspect. Les sauts d’horloge plus petits restent indiscernables d’une absence. Les avances manuelles sont limitées à 366 jours par action. Les conditions sont inclusives, avec une combinaison globale ET ou OU et une résolution de 1 ms simulée. La pression de test est celle du réseau d’habitats. Des seuils non représentables tombent au premier pas qui les franchit. Les historiques gardent 120 points et le journal 40 entrées.
+Les résultats moteur et navigateur figurent dans verification/. Chromium a exécuté le fichier HTML local à 1 440 px et la PWA hors réseau en émulation tactile à 390 px. Le projet Android a été synchronisé, sans compilation aboutie. Le SDK manque et Gradle ne peut pas récupérer sa distribution depuis cette machine. Ni smartphone physique, ni moteur Docker, ni VPS testés ici. La PWA et le fichier local sont deux supports de stockage distincts.
+
+## Limites
+
+Les lots sont horaires et atomiques. L’activité des ateliers est déterminée à la clôture du lot. Les installations qui viennent d’être construites à cette même heure attendent le lot suivant. Une livraison bloquée est retentée aux heures pleines. Les fermetures ne nécessitent pas de processus en arrière-plan. Un recul d’horloge ou un saut supérieur à 50 années simulées déclenche une pause de sécurité. Les sauts plus courts restent indiscernables d’une absence. Les avances explicites sont limitées à 366 jours par action. Ne pas ouvrir simultanément deux onglets sur la même partie.
+
+Les cartes sont fictives et les campagnes ne partagent pas leurs inventaires. Les échanges sont des contrats avec des fournisseurs simulés. Le mode démontré filtre les procédés selon le principe observé, sans certifier la filière entière ni les performances hors Terre. Lire SCIENCE.md et BUGS.md pour les autres hypothèses.

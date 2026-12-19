@@ -1,3 +1,6 @@
+import { extra, ledger, type Ledger } from "./ledger.ts";
+import { ids, goods } from "./chemistry.ts";
+import { keys } from "./buildings.ts";
 export const worlds = [
   {
     id: "mars",
@@ -44,17 +47,29 @@ export const worlds = [
     bio: 17,
   },
 ];
+worlds.push(
+  ...[
+    "Forges de Tharsis|Tharsis foundries",
+    "Comptoir polaire|Polar outpost",
+    "Pacte orbital|Orbital pact",
+  ].map((mission, i) => ({
+    ...worlds[i],
+    year: 2400,
+    mission,
+    base: ["Aster", "Selene", "Kepler"][i],
+  })),
+);
 export const profiles = [
   { name: "Facile|Easy", capital: 12500, duration: 1, subsidy: 48, period: 72 },
   {
-    name: "Normal · bêta|Normal · beta",
+    name: "Normale|Normal",
     capital: 9600,
     duration: 2,
     subsidy: 25,
     period: 48,
   },
   {
-    name: "Réaliste · prototype|Realistic · prototype",
+    name: "Extrême|Extreme",
     capital: 8200,
     duration: 4,
     subsidy: 16,
@@ -74,12 +89,30 @@ export const metrics = [
   "O₂ intérieur · Pa|Indoor O₂ · Pa",
   "Température régionale · °C|Regional temperature · °C",
 ];
+metrics.push(
+  "Livraison|Delivery",
+  "Chaîne interrompue|Blocked line",
+  "Charges · ₡/h|Expenses · ₡/h",
+  ...ids.map((k) =>
+    goods[k][0]
+      .split("|")
+      .map((x) => x + " · kg")
+      .join("|"),
+  ),
+  ...ids.map((k) =>
+    goods[k][0]
+      .split("|")
+      .map((x) => x + " · %")
+      .join("|"),
+  ),
+);
 export const H = 3600000;
 export const start = (w: number) => Date.UTC(worlds[w].year, 0, 1);
-export function initial(w = 0, d = 0, wall = Date.now()) {
+export function initial(w = 0, d = 0, wall = Date.now(), mode = 1) {
   const earth = worlds[w].id === "earth";
   return {
-    v: 1,
+    v: 2,
+    ind: (w >= 4 ? ledger(w, mode) : null) as Ledger | null,
     w,
     d,
     wall,
@@ -91,14 +124,24 @@ export function initial(w = 0, d = 0, wall = Date.now()) {
     until: 0,
     any: true,
     rules: [] as { key: number; above: boolean; target: number }[],
-    money: profiles[d].capital * H,
+    money: profiles[d].capital * H * (w >= 4 ? 3 : 1),
     water: 2400 * H,
     p: (earth ? 100000 : 54000) * H,
     bio: worlds[w].bio * 10 * H,
     pop: 84,
-    cities: [{ name: worlds[w].base, lon: -0.3, lat: 0.17 }],
-    tech: [] as number[],
-    sites: [0, 1, 2].map((id) => site(id, 0)),
+    cities: [{ id: "c0", name: worlds[w].base, lon: -0.3, lat: 0.17 }],
+    tech: (w === 5 ? [1] : []) as number[],
+    sites: (w < 4
+      ? [0, 1, 2]
+      : [
+          0,
+          1,
+          2,
+          0,
+          ...(w === 5 ? (mode === 2 ? [9, 15] : [9, 11, 19]) : [10, 16]),
+          12,
+        ]
+    ).map((id) => site(id, 0, mode)),
     jobs: [] as { end: number; id: number; city: number; upgrade: number }[],
     event: 0,
     logs: [] as [number, string][],
@@ -106,7 +149,8 @@ export function initial(w = 0, d = 0, wall = Date.now()) {
     won: false,
   };
 }
-export const site = (id: number, city: number) => ({
+export const site = (id: number, city: number, mode = 1) => ({
+  ...extra(id, mode),
   id,
   city,
   level: 1,

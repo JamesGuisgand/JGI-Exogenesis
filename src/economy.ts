@@ -1,7 +1,9 @@
+import { budget } from "./factory.ts";
 import { buildings as b } from "./buildings.ts";
 import { profiles, type Game, H } from "./data.ts";
 import { demand } from "./population.ts";
 export function flux(g: Game) {
+  if (g.ind) return budget(g);
   const n = b.map(() => 0);
   for (let s of g.sites) if (s.on) n[s.id] += s.level;
   const sum = (k: 2 | 3 | 4 | 5 | 6) =>

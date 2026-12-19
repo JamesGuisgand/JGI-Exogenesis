@@ -72,7 +72,7 @@ test("auto hysteresis and segmented integration", () => {
 });
 test("save migration, corrupted write and invalid import", () => {
   const g = pressure();
-  assert.equal(restore(JSON.stringify({ ...g, v: 0 })).v, 1);
+  assert.equal(restore(JSON.stringify({ ...g, v: 0 })).v, 2);
   assert.throws(() => restore('{"v":99}'));
   assert.throws(() => restore(JSON.stringify({ ...g, w: -1 })));
   const m = new Map(),

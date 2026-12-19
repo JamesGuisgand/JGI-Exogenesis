@@ -1,3 +1,19 @@
+import { Industry } from "./Industry";
+import { Factory } from "lucide-react";
+import { keys, plantName } from "./buildings";
+import {
+  modes,
+  allowed,
+  recipes,
+  ids,
+  maturity,
+  sources,
+  costClass,
+  validity,
+} from "./chemistry";
+import { draw, fixed } from "./factory";
+import { recover, encode } from "./save";
+import { warehouse } from "./ledger";
 import { Lab } from "./Lab";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -99,8 +115,17 @@ const pics = [
   Battery,
 ];
 const key = (i: number) => "jgi.exo." + i;
-let slot = Number(localStorage.getItem("exo.slot") || 0),
-  g = read(key(slot)) ?? initial();
+let slot = Number(localStorage.getItem("exo.slot") || 0);
+let warning = "";
+let g: Game;
+try {
+  g = recover(key(slot)) ?? initial(4);
+} catch {
+  slot = nextSlot();
+  g = initial(4);
+  warning =
+    "Original illisible conservé · nouvelle partie|Unreadable original preserved · new game";
+}
 let report: number[] = [],
   gap = 0;
 function catchUp() {
@@ -126,12 +151,13 @@ function App() {
     [tab, T] = useState(first ? 10 : 0),
     [city, C] = useState(0),
     [index, I] = useState(0),
-    [world, W] = useState(0),
+    [mode, Mode] = useState(1),
+    [world, W] = useState(4),
     [diff, D] = useState(0),
     [metric, K] = useState(2),
     [low, Q] = useState(false),
     [kelvin, U] = useState(false),
-    [err, E] = useState(""),
+    [err, E] = useState(warning),
     [preview, P] = useState(""),
     [stat, S] = useState(0);
   const tr = (s: string) => s.split("|")[+en] ?? s.split("|")[0];
@@ -154,7 +180,13 @@ function App() {
     paint();
   }
   function act(action: () => void) {
+    const wasPlaying = !g.paused;
     sync(g, Date.now());
+    if (wasPlaying && g.paused) {
+      save();
+      paint();
+      return;
+    }
     action();
     settle(g);
     save();
@@ -202,17 +234,19 @@ function App() {
     w = worlds[g.w],
     c = g.cities[city],
     s = g.sites[index];
-  const names = [
-    "Population",
-    "Pression intérieure|Indoor pressure",
-    "Écosystème|Ecosystem",
-    "Colonies",
-  ];
+  const names = g.ind
+    ? ["Population", "O₂ produit|O₂ made", "Ventes|Sales", "Colonies"]
+    : [
+        "Population",
+        "Pression intérieure|Indoor pressure",
+        "Écosystème|Ecosystem",
+        "Colonies",
+      ];
   const items = g.sites
     .map((s, i) => ({ ...s, i }))
     .filter((s) => s.city === city);
   function entry(a: (typeof items)[number]) {
-    const Icon = pics[a.id];
+    const Icon = pics[a.id] ?? Factory;
     return (
       <button
         key={a.i}
@@ -226,11 +260,16 @@ function App() {
           <Icon />
         </em>
         <div>
-          {tr(b[a.id][0])}
+          {tr(g.ind ? plantName(a.id) : b[a.id][0])}
           <small>
-            {tr("Niv.|Lv.")} {a.level}　
+            {tr("Niv.|Lv.")} {a.level}
+            {" · "}
             <span className={a.on ? "good" : "bad"}>
-              {a.on ? tr("En service|Online") : tr("Arrêt|Off")}
+              {a.on
+                ? g.ind
+                  ? a.status
+                  : tr("En service|Online")
+                : tr("Arrêt|Off")}
             </span>
           </small>
         </div>
@@ -246,6 +285,8 @@ function App() {
     save();
     slot = i;
     g = next;
+    S(0);
+    K(2);
     C(0);
     I(0);
     open(catchUp() ? 10 : 0);
@@ -255,12 +296,53 @@ function App() {
     const r = id < 0,
       i = r ? ~id : id,
       q = order(g, id, city, u, false),
-      name = r ? tech[i][0] : b[i][0];
+      name = r ? tech[i][0] : g.ind ? plantName(i) : b[i][0];
+    const machine = Object.values(recipes).find(
+      (x) => x.machine === keys[i] && allowed(x, g.ind?.mode ?? 1),
+    );
     return (
       <article key={id}>
         <b>{tr(name)}</b>
-        <p>{tr(r ? tech[i][2] : b[i][8])}</p>
-        {!r && (
+        <p>
+          {tr(
+            r
+              ? tech[i][2]
+              : g.ind && i === 3
+                ? "1 kg O₂ + 3 kg N₂ → habitat · 353 Pa/h"
+                : g.ind && machine
+                  ? machine.notes
+                  : b[i][8],
+          )}
+        </p>
+        {g.ind && !r && (
+          <small>
+            {signed(machine ? -machine.kw : b[i][3])} kW · −
+            {fixed({ id: i, level: 1 }, g.d)} ₡/h · {b[i][6]}{" "}
+            {tr("places|beds")}
+          </small>
+        )}
+        {g.ind && r && (
+          <details>
+            <summary>{tr("Fiche scientifique|Research notes")}</summary>
+            <p>
+              {tr(validity[[0, 0, 1, 1, 0][i]])} · 2026{" "}
+              {tr(maturity[[4, 4, 2, 1, 4][i]])} → 2400 {tr(maturity[5])} ·{" "}
+              {tr(costClass[[1, 2, 2, 3, 1][i]])}
+            </p>
+            <small>
+              {tr(
+                "Le programme débloque des installations. Énergie facturée en production. Coût de recherche fictif.|Research unlocks facilities. Power is billed during operation. Assumed research cost.",
+              )}
+            </small>
+            <a
+              target="_blank"
+              href={sources[["isru", "mineral", "aero", "lunar", "solar"][i]]}
+            >
+              Source ↗
+            </a>
+          </details>
+        )}
+        {!g.ind && !r && (
           <small>
             {signed(b[i][3])} kW　{signed(b[i][4])} kg/h　{signed(b[i][5])}{" "}
             ₡/h　{b[i][6]} {tr("places|beds")}
@@ -324,7 +406,9 @@ function App() {
   function options(all = true) {
     return metrics.map(
       (m, i) =>
-        (all || i < 5) && (
+        (g.ind
+          ? all || i < 5 || (i >= 14 && i < 14 + ids.length)
+          : i < 11 && (all || i < 5)) && (
           <option key={i} value={i}>
             {tr(m)}
           </option>
@@ -364,6 +448,7 @@ function App() {
     "Indice thermique local fictif|Fictional local thermal index",
   ];
   const time = clock(g.t);
+  const nOxygen = (g: Game) => fmt(g.ind!.stores[city].stock.o2 / 1000);
   return (
     <>
       <header>
@@ -371,7 +456,7 @@ function App() {
           <Orbit />
           <div>
             EXOGENESIS
-            <small>JGI　/　{tr("CONTRÔLE ORBITAL|ORBITAL CONTROL")}</small>
+            <small>JGI / INDUSTRIAL GENESIS</small>
           </div>
         </button>
         <section>
@@ -410,7 +495,8 @@ function App() {
         <div className="row ticker">
           <button onClick={() => open(5)}>
             <Clock3 />
-            {time.slice(8, 10)}/{time.slice(5, 7)}/{time.slice(0, 4)}　
+            {time.slice(8, 10)}/{time.slice(5, 7)}/{time.slice(0, 4)}
+            {" · "}
             {time.slice(11)}
             <strong>×{g.speed}</strong>
           </button>
@@ -447,7 +533,8 @@ function App() {
         <aside className="left">
           <button className="eyebrow" onClick={() => open(6)}>
             <Radio />
-            {tr("Système solaire|Solar system")}　/　0{[4, 3, 3, 3][g.w] || 1}
+            {tr("Système solaire|Solar system")}　/　0
+            {[4, 3, 3, 3, 4, 3, 3][g.w] || 1}
           </button>
           <h1>{tr(w.name)}</h1>
           <div className="subtitle">
@@ -502,7 +589,15 @@ function App() {
                 <span>
                   {a >= b ? "✓ " : ""}
                   {fmt(Math.floor(a))} / {fmt(b)}
-                  {i === 1 ? " Pa" : i === 2 ? " %" : ""}
+                  {i === 1
+                    ? g.ind
+                      ? " kg"
+                      : " Pa"
+                    : i === 2
+                      ? g.ind
+                        ? " ₡"
+                        : " %"
+                      : ""}
                 </span>
                 <progress max={b} value={a} />
               </div>
@@ -523,7 +618,17 @@ function App() {
               <small>{items.length} installations</small>
               <span className="dome" />
             </button>
-            {items.slice(0, 4).map(entry)}
+            {(g.ind
+              ? items.filter((a) => a.recipe).slice(0, 3)
+              : items.slice(0, 4)
+            ).map(entry)}
+            {g.ind && (
+              <button className="wide industryOpen" onClick={() => open(4)}>
+                <Factory />
+                {tr("Industrie|Industry")} ·{" "}
+                {g.ind.blocked ? g.ind.blocked + " ⚠" : nOxygen(g) + " kg O₂"}
+              </button>
+            )}
             <button className="primary wide" onClick={() => open(2)}>
               <Plus />
               {tr("Construire|Build")}
@@ -578,8 +683,8 @@ function App() {
             key={i}
             onClick={() => open(i)}
           >
-            <Icon />
-            {tr(nav[i])}
+            {g.ind && i === 4 ? <Factory /> : <Icon />}
+            {tr(g.ind && i === 4 ? "Industrie|Industry" : nav[i])}
           </button>
         ))}
       </nav>
@@ -590,9 +695,15 @@ function App() {
             if (e.target === e.currentTarget) open(0);
           }}
         >
-          <div role="dialog" className="modal" key={tab}>
+          <div
+            role="dialog"
+            className={"modal " + (tab === 4 && g.ind ? "works" : "")}
+            key={tab}
+          >
             <div className="title">
-              <h2>{tr(nav[tab])}</h2>
+              <h2>
+                {tr(tab === 4 && g.ind ? "Industrie|Industry" : nav[tab])}
+              </h2>
               <button aria-label="Close" onClick={() => open(0)}>
                 <X />
               </button>
@@ -628,8 +739,12 @@ function App() {
                   ))}
                 </div>
                 <p>
-                  {tr("Réseau partagé|Shared network")} · {g.pop} / {f.cap}{" "}
-                  {tr("habitants|residents")}
+                  {tr(
+                    g.ind
+                      ? "Stocks locaux · réseau électrique commun|Local inventories · shared power"
+                      : "Réseau partagé|Shared network",
+                  )}{" "}
+                  · {g.pop} / {f.cap} {tr("habitants|residents")}
                 </p>
                 {items.map(entry)}
                 <button className="primary wide" onClick={() => open(2)}>
@@ -644,7 +759,9 @@ function App() {
                     act(() => {
                       if (name && pay(g, 2500)) {
                         C(g.cities.length);
+                        g.ind?.stores.push(warehouse(g.cities.length));
                         g.cities.push({
+                          id: "c" + g.cities.length,
                           name,
                           lon: (g.cities.length * 1.03) % 6,
                           lat: Math.sin(g.cities.length * 4) * 0.68,
@@ -671,11 +788,25 @@ function App() {
                 <p>
                   {c.name} · {fmt(v[0])} ₡
                 </p>
-                {b.map((_, i) => build(i))}
+                {b.slice(0, g.ind ? b.length : 9).map((_, i) => build(i))}
               </>
             )}
             {tab === 3 && tech.map((_, i) => build(~i))}
-            {tab === 4 && (
+            {tab === 4 && g.ind && (
+              <Industry
+                g={g}
+                city={city}
+                tr={tr}
+                act={act}
+                select={C}
+                inspect={(i) => {
+                  I(i);
+                  open(9);
+                }}
+                open={open}
+              />
+            )}
+            {tab === 4 && !g.ind && (
               <>
                 <h3>{signed(f.rates[0])} ₡ / h</h3>
                 {[f.fund, f.tax, f.sales, -f.due].map((a, i) => (
@@ -765,6 +896,21 @@ function App() {
                     >
                       {tr("Prochain incident|Next incident")}
                     </button>
+                    {g.ind?.ships.some((x) => x.due > g.t) && (
+                      <button
+                        onClick={() =>
+                          fast(
+                            Math.min(
+                              ...g
+                                .ind!.ships.filter((x) => x.due > g.t)
+                                .map((x) => x.due),
+                            ) - g.t,
+                          )
+                        }
+                      >
+                        {tr("Prochaine livraison|Next delivery")}
+                      </button>
+                    )}
                   </div>
                   {preview && <p className="good">{preview}</p>}
                 </article>
@@ -849,7 +995,7 @@ function App() {
                     <select value={metric} onChange={(e) => K(+e.target.value)}>
                       {options()}
                     </select>
-                    {metric < 6 || metric > 8 ? (
+                    {metric < 6 || (metric > 8 && metric !== 11) ? (
                       <>
                         <select name="op">
                           <option value="1">≥</option>
@@ -905,6 +1051,11 @@ function App() {
             {tab === 6 && (
               <>
                 <h3>{tr("Mes parties|My saves")}</h3>
+                <small>
+                  {tr(
+                    "2400 · Industrie. ◷ Archives historiques en économie V0.1. Les anciennes sauvegardes gardent leur calendrier.|2400 · Industry. ◷ Classic V0.1 economy. Earlier saves retain their calendar.",
+                  )}
+                </small>
                 {Array.from({ length: localStorage.length }, (_, i) =>
                   localStorage.key(i)!,
                 )
@@ -927,15 +1078,19 @@ function App() {
                   })}
                 <article>
                   <h3>{tr("Nouvelle partie|New game")}</h3>
-                  {worlds.map((a, i) => (
-                    <button
-                      key={i}
-                      className={"wide " + (world === i ? "active" : "")}
-                      onClick={() => W(i)}
-                    >
-                      {tr(a.name)}　·　{a.year}　/　{tr(a.mission)}
-                    </button>
-                  ))}
+                  {[4, 5, 6, 0, 1, 2, 3].map((i) => {
+                    const a = worlds[i];
+                    return (
+                      <button
+                        key={i}
+                        className={"wide " + (world === i ? "active" : "")}
+                        onClick={() => W(i)}
+                      >
+                        {i < 4 ? "◷ " : ""}
+                        {tr(a.name)}　·　{a.year}　/　{tr(a.mission)}
+                      </button>
+                    );
+                  })}
                   <div className="row">
                     {profiles.map((a, i) => (
                       <button
@@ -947,14 +1102,41 @@ function App() {
                       </button>
                     ))}
                   </div>
-                  <p>
-                    {tr(
-                      "Simulation simplifiée dans les trois profils. Seuls les délais, les aides, les incidents et le capital changent.|Simplified simulation in all profiles. Only duration, grants, incidents and capital vary.",
-                    )}
-                  </p>
+                  {world >= 4 ? (
+                    <>
+                      <h3>{tr("Niveau scientifique|Science profile")}</h3>
+                      <div className="row">
+                        {modes.map((v, i) => (
+                          <button
+                            key={i}
+                            className={i === mode ? "active" : ""}
+                            onClick={() => Mode(i)}
+                          >
+                            {tr(v)}
+                          </button>
+                        ))}
+                      </div>
+                      <p>
+                        {tr(
+                          "Simplifié suppose une conversion totale. Démontré exige une réaction observée en laboratoire. Les débits de 2400 sont fictifs dans tous les cas. La fiction débloque le tri par champ.|Simplified assumes full conversion. Demonstrated requires a laboratory reaction. All 2400 rates are fictional. Fiction unlocks field sorting.",
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <p>
+                      {tr(
+                        "Scénario historique · économie V0.1|Historical scenario · V0.1 economy",
+                      )}
+                    </p>
+                  )}
                   <button
                     className="primary wide"
-                    onClick={() => switchTo(nextSlot(), initial(world, diff))}
+                    onClick={() =>
+                      switchTo(
+                        nextSlot(),
+                        initial(world, diff, Date.now(), mode),
+                      )
+                    }
                   >
                     {tr("Démarrer|Start")}
                   </button>
@@ -964,7 +1146,7 @@ function App() {
                     const a = document.createElement("a");
                     a.download = "exo-" + slot + ".json";
                     a.href = URL.createObjectURL(
-                      new Blob([JSON.stringify(g)], {
+                      new Blob([encode(g)], {
                         type: "application/json",
                       }),
                     );
@@ -986,7 +1168,12 @@ function App() {
                     try {
                       const file = e.target.files![0];
                       if (file.size > 5000000) throw Error();
-                      switchTo(nextSlot(), restore(await file.text()));
+                      const raw = await file.text(),
+                        loaded = restore(raw),
+                        i = nextSlot();
+                      if (JSON.parse(raw).v < 2)
+                        localStorage.setItem(key(i) + ".original", raw);
+                      switchTo(i, loaded);
                     } catch {
                       E("Sauvegarde invalide|Invalid save");
                     }
@@ -1029,18 +1216,40 @@ function App() {
                 >
                   Jakosky & Edwards ↗
                 </a>
+                {g.ind && (
+                  <button className="primary wide" onClick={() => open(4)}>
+                    {tr(
+                      "Recettes et calculs → Industrie / Labo|Recipes and calculators → Industry / Lab",
+                    )}
+                  </button>
+                )}
                 <Lab tr={tr} />
                 <h3>
                   {tr(
                     "Installations · hypothèses de jeu|Facilities · gameplay assumptions",
                   )}
                 </h3>
-                {b.map((a, i) => (
+                {b.slice(0, g.ind ? b.length : 9).map((a, i) => (
                   <article key={i}>
-                    <b>{tr(a[0])}</b>
-                    <p>{tr(a[8])}</p>
+                    <b>{tr(g.ind ? plantName(i) : a[0])}</b>
+                    <p>
+                      {tr(
+                        g.ind && i === 3
+                          ? "O₂ + N₂ → Habitat"
+                          : g.ind && i === 4
+                            ? "Minerai → stock|Ore → storage"
+                            : g.ind && i === 2
+                              ? "Glace locale → eau|Local ice → water"
+                              : a[8],
+                      )}
+                    </p>
                     <small>
-                      {signed(a[3])} kW · {signed(a[4])} kg/h · {signed(a[5])}{" "}
+                      {signed(a[3])} kW ·{" "}
+                      {signed(
+                        g.ind && i === 2 ? 15 : g.ind && i === 4 ? 0 : a[4],
+                      )}{" "}
+                      kg/h ·{" "}
+                      {signed(g.ind ? -fixed({ id: i, level: 1 }, g.d) : a[5])}{" "}
                       ₡/h
                     </small>
                   </article>
@@ -1064,7 +1273,7 @@ function App() {
                 <button className="wide" onClick={() => U(!kelvin)}>
                   °C / K　·　{kelvin ? "K" : "°C"}
                 </button>
-                <p>JGI Exogenesis · 0.1.0 α · AGPL-3.0</p>
+                <p>JGI Exogenesis · 0.2.0 α · AGPL-3.0</p>
                 <p>
                   {tr(
                     "Glissez pour tourner, pincez pour zoomer. Les colonies partagent leurs ressources. Une heure de jeu dure une minute à ×60. Ouvrez Archives pour changer de planète.|Drag to rotate and pinch to zoom. Colonies share resources. One game hour lasts one minute at ×60. Open Saves to change planets.",
@@ -1105,9 +1314,64 @@ function App() {
                     {tr(s.on ? "Désactiver|Disable" : "Activer|Enable")}
                   </button>
                 </div>
+                {g.ind && (
+                  <article>
+                    <label>
+                      {tr("Priorité|Priority")}{" "}
+                      <select
+                        value={s.priority}
+                        onChange={(e) =>
+                          act(() => (s.priority = +e.target.value))
+                        }
+                      >
+                        {[
+                          "0 · Vital",
+                          "1 · Support",
+                          "2 · Industrie|2 · Industry",
+                          "3 · Annexe|3 · Optional",
+                        ].map((m, i) => (
+                          <option value={i} key={i}>
+                            {tr(m)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {s.recipe && (
+                      <select
+                        value={s.recipe}
+                        onChange={(e) => act(() => (s.recipe = e.target.value))}
+                      >
+                        {Object.values(recipes)
+                          .filter(
+                            (r) =>
+                              r.machine === s.kind && allowed(r, g.ind!.mode),
+                          )
+                          .map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {tr(r.name)}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                    <p>
+                      {s.status} · {s.draw} / {draw(s)} kWh ·{" "}
+                      {fmt(s.actual / 1000)} kg
+                    </p>
+                    <button onClick={() => open(4)}>
+                      {tr("Industrie|Industry")}
+                    </button>
+                  </article>
+                )}
                 {build(s.id, index)}
                 <article>
-                  <h3>Automatisation</h3>
+                  <h3>{tr("Automatisation|Automation")}</h3>
+                  {g.ind && (
+                    <small>
+                      {tr(
+                        "Les stocks de produits sont locaux. La pression et les mesures de tête sont globales.|Product inventories are local. Headline indicators and pressure are shared.",
+                      )}
+                    </small>
+                  )}
                   <p>
                     {tr(
                       "Marche au seuil bas, arrêt au seuil haut. Inverser pour les consommateurs.|Start at low threshold, stop at high threshold. Reverse for consumers.",
@@ -1190,6 +1454,15 @@ function App() {
                     <span>{signed(a)}</span>
                   </p>
                 ))}
+                {g.ind &&
+                  ids.map((k, i) =>
+                    report[15 + i] ? (
+                      <p key={k}>
+                        {tr(metrics[14 + i])}
+                        <span>{signed(report[15 + i])}</span>
+                      </p>
+                    ) : null,
+                  )}
                 {g.logs
                   .filter(([t]) => t >= g.t - report[0])
                   .map(([t, m], i) => (
@@ -1214,7 +1487,17 @@ function App() {
                     </small>
                   )}
                 </h2>
-                <p>{tr(desc[stat])}</p>
+                <p>
+                  {tr(
+                    (g.ind && stat === 2
+                      ? "Pression initiale + injections O₂ et N₂|Initial pressure plus O₂ and N₂ injections"
+                      : g.ind && stat === 3
+                        ? "Serres alimentées|Powered greenhouses"
+                        : g.ind && stat === 9
+                          ? "O₂ initial + injections|Initial O₂ plus injections"
+                          : desc[stat]) ?? "Industrie · total|Industry · total",
+                  )}
+                </p>
                 <article>
                   {tr("Historique · pas de 6 h|History · 6 h intervals")}
                   <p>

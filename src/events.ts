@@ -13,7 +13,11 @@ export function hazard(g: Game) {
   if (g.event) g.event--;
   if (g.t % (profiles[g.d].period * H) === 0) {
     g.event = 4;
-    log(g, (incidents[g.w] ?? worlds[g.w].name) + " · −50 kW / 4 h");
+    log(
+      g,
+      (incidents[g.w >= 4 ? g.w - 4 : g.w] ?? worlds[g.w].name) +
+        " · −50 kW / 4 h",
+    );
   }
 }
 export function resupply(g: Game) {

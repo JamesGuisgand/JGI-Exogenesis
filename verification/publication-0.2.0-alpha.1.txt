@@ -1,0 +1,76 @@
+Node 24 · 0.2.0-alpha.1 · 2026-12-19
+
+> jgi-exogenesis@0.2.0-alpha.1 test
+> node --test tests/*.ts
+
+✔ 55125 Pa exact +24h open (8.106091ms)
+✔ 55125 Pa exact +24h closed (0.918043ms)
+✔ 55125 Pa exact +24h suspended (0.294984ms)
+✔ real deadline 18:35 Paris and travel (2.764805ms)
+✔ calendar, leap day and speed (70.28837ms)
+✔ backwards clock (0.238309ms)
+✔ first stop with AND/OR (0.307063ms)
+✔ auto hysteresis and segmented integration (8.933658ms)
+✔ save migration, corrupted write and invalid import (0.864131ms)
+✔ budget, electricity and partial pressure (0.264578ms)
+✔ reference parameters and isolated science helpers (0.204689ms)
+✔ offline operations, incident, pause and completion (1.162742ms)
+✔ victory 0/0 (2.762081ms)
+✔ victory 0/1 (1.865391ms)
+✔ victory 0/2 (2.451063ms)
+✔ victory 1/0 (1.357976ms)
+✔ victory 1/1 (1.824959ms)
+✔ victory 1/2 (2.072131ms)
+✔ victory 2/0 (1.258827ms)
+✔ victory 2/1 (1.827423ms)
+✔ victory 2/2 (1.754714ms)
+✔ victory 3/0 (1.037252ms)
+✔ victory 3/1 (1.521011ms)
+✔ victory 3/2 (1.820402ms)
+✔ five years and bounds (81.614703ms)
+✔ CO₂ mass balance and pressure scale (0.207984ms)
+✔ relief event depends on stocks (0.612843ms)
+✔ real pause to the millisecond (0.087422ms)
+✔ Earth uses percentage points at start and thermal crossing (0.23911ms)
+✔ Earth 2090 is a separate hypothesis (0.05933ms)
+✔ all recipes conserve mass and declared atoms (1.442313ms)
+✔ MOXIE conserves unconverted input and exterior (1.824409ms)
+✔ full store blocks both coproducts (0.494264ms)
+✔ no feed or power means no batch (1.20159ms)
+✔ priority and electric balance including battery (0.460724ms)
+✔ inventory and price per split order, cancellation and quota (0.672774ms)
+✔ delivery exact while away, no cargo before ETA (11.057088ms)
+✔ warehouse transfer, export and bill on receipt (2.365854ms)
+✔ first stock threshold, automation and spent power (0.553574ms)
+✔ repeating order and arbitrary subdivisions (52.961126ms)
+✔ forecast on clone does not affect live game (1.660551ms)
+✔ nonnegative balances after long operation (197.867056ms)
+✔ upgrade V1 Mars (1.464506ms)
+✔ upgrade V1 Lune (0.511981ms)
+✔ upgrade V1 Terre (0.363037ms)
+✔ upgrade V1 Crise (0.322375ms)
+✔ industrial save, shipment, active research and stable identifiers (11.695059ms)
+✔ complete campaigns across 36 combinations including strict lunar extraction (176.769172ms)
+✔ building actually changes recipe, mode blocks speculative line (0.388765ms)
+✔ industrial backlog holds shipment until capacity is released (2.586306ms)
+✔ pause at first interruption and storage level (0.366913ms)
+✔ a late shipment retries only at a full hour, even across a reload (2.719818ms)
+✔ all six routes withdraw, wait, then deliver exact grams (8.121686ms)
+✔ MOXIE and Sabatier complete an actual methane chain (1.262061ms)
+✔ no account income for ore; upgraded level doubles actual ore and power (0.510249ms)
+✔ full conversion still conserves atoms, prospective retains unused CO2 (0.213933ms)
+✔ real deadline cuts the production hour, including an offline return (0.167753ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 693.880494
+
+HTML recompilé identique au livrable
+Chromium
+1440 OK
+offline OK
+390 OK

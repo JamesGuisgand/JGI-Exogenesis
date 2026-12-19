@@ -809,3 +809,200 @@ input[type="range"] {
     width: 19px;
   }
 }
+.works {
+  width: min(730px, 97vw);
+}
+.industryOpen {
+  color: var(--a);
+  border: 1px solid #65ead855;
+  background: #102e32;
+}
+.industrial {
+  padding-bottom: 18px;
+}
+.industrial .segments {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0 -4px 12px;
+}
+.segments button {
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.industrial .context {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--l);
+  margin-bottom: 14px;
+}
+.context b {
+  color: #ffcb84;
+}
+.industrial article {
+  margin: 12px 0;
+}
+.industrial h3 {
+  margin: 16px 0 10px;
+}
+.industrial article h3 {
+  margin-top: 0;
+}
+.industrial .focus {
+  background: linear-gradient(125deg, #113038, #101e2d);
+  border-color: #65ead84d;
+}
+.industrial progress {
+  height: 5px;
+  margin: 9px 0;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.overview div {
+  border: 1px solid var(--l);
+  padding: 11px;
+  border-radius: 10px;
+  background: #142332;
+  font-size: 19px;
+}
+.overview small {
+  margin-bottom: 6px;
+}
+.industrial .chain,
+.industrial .stockrow {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  background: #0a1422a8;
+  padding: 11px 12px;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.chain div {
+  flex: 1;
+}
+.chain div:last-child {
+  text-align: right;
+}
+.chain svg {
+  color: var(--a);
+}
+.industrial .stockrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 1fr 0.8fr;
+  text-align: right;
+}
+.stockrow div {
+  text-align: left;
+}
+.stockrow progress {
+  margin: 4px 0 0;
+}
+.stockrow svg {
+  justify-self: end;
+}
+.industrial input[type="number"] {
+  width: 110px;
+}
+.industrial select {
+  max-width: 100%;
+}
+.industrial .row {
+  gap: 7px;
+  margin: 10px 0;
+}
+.fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--l);
+}
+.fact b {
+  font: 500 13px "IBM Plex Mono";
+  text-align: right;
+}
+.industrial label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.industrial details,
+.modal details {
+  margin: 15px 0;
+}
+.modal summary {
+  color: var(--a);
+  cursor: pointer;
+}
+.industrial input[type="checkbox"] {
+  accent-color: var(--a);
+}
+@media (max-width: 620px) {
+  .overview {
+    grid-template-columns: 1fr 1fr;
+  }
+  .overview div {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .overview small {
+    margin-bottom: 3px;
+  }
+  .segments button {
+    font-size: 11px;
+    padding: 8px 0;
+  }
+  .industrial .context {
+    gap: 5px;
+  }
+  .context small {
+    order: 3;
+    width: 100%;
+  }
+  .industrial .stockrow {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .industrial .stockrow b {
+    font-size: 11px;
+  }
+  .industrial .stockrow small {
+    font-size: 10px;
+  }
+  .industrial h3 {
+    letter-spacing: 0.3px;
+  }
+  .industrial .fact b {
+    font-size: 11px;
+  }
+  .modal .industrial select {
+    max-width: 100%;
+  }
+  .modal input {
+    font-size: 14px;
+  }
+  .modal .title {
+    padding: 10px 0;
+  }
+  .modal.works {
+    max-height: 93dvh;
+  }
+}
+.industrial .batch {
+  border-bottom: 1px solid var(--l);
+  padding: 0 0 7px;
+}
+.industrial .batch button {
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 32px;
+  color: var(--a);
+}
