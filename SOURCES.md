@@ -53,3 +53,4 @@ Les sources ci-dessous priment pour les calculs des trois campagnes industrielle
 | NASA NTRS, [document 20260003925](https://ntrs.nasa.gov/api/citations/20260003925/downloads/20260003925.pdf), 2026 | Dépendance de l'inflammabilité aux conditions d'essai | Les seuils de l'interface ne proviennent pas de cet essai |
 
 Pour MOXIE, les procédés de production et le bilan du CO₂ martien, voir les entrées NASA, Jakosky et Edwards et les DOI de la section industrielle ci-dessus. Les débits de production par occupant, le coefficient de captage et les poches accessibles sont des paramètres de jeu. Aucun de ces réglages ne constitue une mesure de terrain.
+NASA, [OCHMO TB-004](https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-004-carbon-dioxide.pdf), retrait du CO₂ en cabine. Consultation du 19 décembre 2026. Aucune capacité transposée.

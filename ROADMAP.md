@@ -16,3 +16,4 @@ La validation suivante porte sur WebView, les filtres et le dimensionnement des 
 ## Suivi de publication
 
 Ce document conserve la feuille de route de Atmospheric Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.
+V0.4 • Régionaliser énergie et eau sur les trois mondes de 2400.

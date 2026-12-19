@@ -246,7 +246,9 @@ export function restore(raw: string): Game {
         if (typeof obj[k] !== "string" || !/^\d{1,55}$/.test(obj[k]))
           throw Error("Exact mass");
     for (const c of sky.rooms) {
+      c.clean ??= 0;c.drinking ??= 0;c.waste ??= 0;c.dry ??= false;
       shape(c, room());
+      if([c.clean,c.drinking,c.waste].some(x=>!n(x)||x<0))throw Error("Water");
       if (
         c.temp <= 0 ||
         c.volume <= 0 ||

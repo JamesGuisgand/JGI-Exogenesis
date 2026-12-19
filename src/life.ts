@@ -1,3 +1,4 @@
+import { demand } from "./population.ts";
 import { type Game, H } from "./data.ts";
 import { capacity, move } from "./ledger.ts";
 import {
@@ -157,6 +158,14 @@ export function lifeHour(g: Game) {
     left -= c.crew;
     const occupied = c.crew > 0,
       from = "c" + i + ".hab";
+    const store=g.ind!.stores[i],need=demand(c.crew,0)*1000;
+    const recycle=Math.min(c.waste,level("recycle")*4000,Math.max(0,100000-c.clean));
+    c.waste-=recycle;c.clean+=recycle
+    const tap=Math.min(c.clean,Math.max(0,need-c.drinking));c.clean-=tap;c.drinking+=tap
+    const raw=Math.min(store.stock.water,Math.max(0,need-c.drinking))
+    if(raw){move(g,store,"water",-raw,store.id,from);store.out.water+=raw;c.drinking+=raw}
+    const used=Math.min(c.drinking,need);c.drinking-=used;c.waste+=used;g.ind!.consumed.water+=used;c.dry=used<need
+    if(c.dry)severe=true
     const m = Math.min(
       c.crew,
       Math.floor(c.food / 9),
@@ -189,7 +198,7 @@ export function lifeHour(g: Game) {
         c.air.n2 += fill;
         trace(a, g.t, l.id, from, "n2", fill);
       }
-      const scrub = Math.min(c.air.co2, 5000 * c.support);
+      const scrub = Math.min(c.air.co2, 5000 * c.support,Math.max(0,1800000*c.support-c.scrubbed));
       c.air.co2 -= scrub;
       c.scrubbed += scrub;
       trace(a, g.t, from, from + ".filter", "co2", scrub);
@@ -214,7 +223,7 @@ export function lifeHour(g: Game) {
     const v = indoor(c);
     const alarm =
       occupied &&
-      (!c.support ||
+      (c.dry || !c.support ||
         m < c.crew ||
         assess(v, c.temp).flags.length > 0 ||
         v.p > c.limit);

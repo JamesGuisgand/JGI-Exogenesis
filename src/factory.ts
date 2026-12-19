@@ -20,7 +20,7 @@ import {
   sumStock,
 } from "./ledger.ts";
 import { routeGas } from "./trade.ts";
-import { demand } from "./population.ts";
+
 type Site = Game["sites"][number];
 export function fixed(s: Pick<Site, "id" | "level">, d: number) {
   return Math.ceil(
@@ -97,7 +97,7 @@ export function processHour(g: Game) {
     );
   let remaining = available,
     green = 0,
-    recycle = 0,
+
     hab = 0;
   a.blocked = 0;
   for (const s of a.stores) for (const k of ids) s.in[k] = s.out[k] = 0;
@@ -215,9 +215,9 @@ export function processHour(g: Game) {
       }
       move(g, l, "water", -q, l.id, "Serre");
       l.out.water += q;
-      a.consumed.water += q;
+      a.consumed.water += q;ensure(g).rooms[s.city].waste+=q;
       green += s.level;
-    } else if (s.kind === "recycle") recycle += s.level;
+    }
     else if (s.kind === "hab" || s.kind === "bunker")
       hab += b[s.id][6] * s.level;
     remaining -= power;
@@ -248,16 +248,6 @@ export function processHour(g: Game) {
   a.energy += generation;
   a.spent += used;
   g.money = Math.max(0, g.money - (used * 50000 * H) / 1000000);
-  let need = demand(g.pop, recycle) * 1000;
-  for (const l of a.stores) {
-    const q = Math.min(need, l.stock.water);
-    if (q) {
-      move(g, l, "water", -q, l.id, "Habitat");
-      a.consumed.water += q;
-      l.out.water += q;
-      need -= q;
-    }
-  }
   g.bio = Math.min(1000 * H, g.bio + green * 5 * H);
-  return { hab, short: need > 0 };
+  return { hab, short: false };
 }

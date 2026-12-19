@@ -39,3 +39,6 @@ Les 80 tests moteur sont passés. La compilation a reproduit le HTML original à
 Pour reconstruire depuis Git avec Node.js 24, exécuter `npm ci`, `npm test` puis `npm run build`. Les fichiers compilés et les bundles Git des distributions sont exclus de l’arbre de sources. Les mentions de fichiers fournis dans le ZIP concernent la distribution originale. Voir [AGENTS.md](AGENTS.md) avant toute contribution.
 
 Étape suivante prévue après les trois imports, préparer la V0.4 dans develop. Aucune fusion ultérieure dans main sans confirmation.
+
+## 13 • 19 décembre 2026 · feature/v0.4-climate-genesis
+Base develop 40a9447 vérifiée par API et identité des 157 blobs, transport Git direct bloqué par TLS. 80 tests, build, Chromium bureau et tactile hors ligne OK. 200 années en 63,889 s sur le serveur. Correction des prélèvements mutualisés, des rejets et du filtre infini dans life, factory, atmosphere et save. Tests pilot sur la pause horaire et l'isolation. Prochaine étape, maillage et bilan radiatif. Support clinique et puissance restent simplifiés.

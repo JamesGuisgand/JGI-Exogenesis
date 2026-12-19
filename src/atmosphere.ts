@@ -82,6 +82,7 @@ export function room(earth = false, filled = true) {
     reserve: filled ? 1500000 : 0,
     food: filled ? 1000000 : 0,
     scrubbed: 0,
+    clean: 0, drinking: 0, waste: 0, dry: false,
     recovered: empty(),
     support: 0,
     stress: 0,
