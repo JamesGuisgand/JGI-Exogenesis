@@ -39,3 +39,9 @@ Les 80 tests moteur sont passés. La compilation a reproduit le HTML original à
 Pour reconstruire depuis Git avec Node.js 24, exécuter `npm ci`, `npm test` puis `npm run build`. Les fichiers compilés et les bundles Git des distributions sont exclus de l’arbre de sources. Les mentions de fichiers fournis dans le ZIP concernent la distribution originale. Voir [AGENTS.md](AGENTS.md) avant toute contribution.
 
 Étape suivante prévue après les trois imports, préparer la V0.4 dans develop. Aucune fusion ultérieure dans main sans confirmation.
+
+## 12 • Publication GitHub du 19 décembre 2026
+
+Autorisation exceptionnelle pour l’initialisation de main uniquement. Les trois commits d’import sont b181006, 61be177, 40a9447. Leurs tags publics correspondent aux trois préversions. Les six pièces jointes ont été contrôlées par SHA-256. Les trois builds HTML sont identiques aux originaux. Les essais Chromium à deux formats et le test long de la V0.3 ont réussi. L’APK reste non validé. Les tâches ponctuelles de publication et de réassemblage des ZIP sont terminées. Le workflow d’initialisation est retiré de l’arborescence courante.
+
+La branche develop part directement du commit Atmospheric Genesis. Utiliser une copie de travail issue du dépôt officiel pour la V0.4. Les identifiants des commits historiques locaux diffèrent des imports publics. Préserver les anciennes archives séparément et ne pas réutiliser leurs références pour une synchronisation forcée.

@@ -1,5 +1,13 @@
 # JGI Exogenesis · Atmospheric Genesis · 0.3.0-alpha.1
 
+## Jouer et télécharger
+
+Chaque préversion contient le HTML autonome et le ZIP original. Pour jouer, télécharger le HTML et l’ouvrir dans un navigateur moderne. Pour développer, partir de la branche [develop](https://github.com/JamesGuisgand/JGI-Exogenesis/tree/develop) du dépôt officiel. Les bundles des ZIP conservent les anciens identifiants Git. Ne pas pousser leurs tags sur ce dépôt.
+
+- [Atmospheric Genesis · v0.3.0-alpha.1](https://github.com/JamesGuisgand/JGI-Exogenesis/releases/tag/v0.3.0-alpha.1) · [80 tests](https://github.com/JamesGuisgand/JGI-Exogenesis/blob/40a9447c128f2e4014439a5fb56b5e67b05108c9/verification/publication-0.3.0-alpha.1.txt)
+- [Industrial Genesis · v0.2.0-alpha.1](https://github.com/JamesGuisgand/JGI-Exogenesis/releases/tag/v0.2.0-alpha.1) · [57 tests](https://github.com/JamesGuisgand/JGI-Exogenesis/blob/61be1771667483fe4ebef1acb00d8600917dbd42/verification/publication-0.2.0-alpha.1.txt)
+- [Genesis · v0.1.0-alpha.1](https://github.com/JamesGuisgand/JGI-Exogenesis/releases/tag/v0.1.0-alpha.1) · [30 tests](https://github.com/JamesGuisgand/JGI-Exogenesis/blob/b18100679b87272083100614937635f5cf427979/verification/publication-0.1.0-alpha.1.txt)
+
 ## Import de Atmospheric Genesis · 0.3.0-alpha.1
 
 Le dépôt officiel est [JamesGuisgand/JGI-Exogenesis](https://github.com/JamesGuisgand/JGI-Exogenesis). Cet instantané est issu des sources de la distribution originale. Son identifiant Git d’archive est `23d0efbd3a9686d1cd0f5cbea6dcd5934a5542d9`. Les commits publics d’import sont datés de la publication. Les références d’archive identifient la provenance et ne sont pas des liens vers les commits publics.

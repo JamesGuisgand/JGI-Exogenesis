@@ -16,3 +16,5 @@ La validation suivante porte sur WebView, les filtres et le dimensionnement des 
 ## Suivi de publication
 
 Ce document conserve la feuille de route de Atmospheric Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.
+
+Publication initiale terminée. La branche develop a été créée au niveau de la V0.3 pour préparer la V0.4.
