@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "w": 1,
+  "d": 0,
+  "wall": 1797481536177,
+  "t": 0,
+  "speed": 60,
+  "paused": true,
+  "reason": "",
+  "deadline": 0,
+  "until": 0,
+  "any": true,
+  "rules": [
+    {
+      "key": 2,
+      "above": true,
+      "target": 55125
+    }
+  ],
+  "money": 45000000000,
+  "water": 8640000000,
+  "p": 194400000000,
+  "bio": 0,
+  "pop": 84,
+  "cities": [
+    {
+      "name": "Séléné",
+      "lon": -0.3,
+      "lat": 0.17
+    }
+  ],
+  "tech": [
+    0
+  ],
+  "sites": [
+    {
+      "id": 0,
+      "city": 0,
+      "level": 1,
+      "on": true,
+      "auto": false,
+      "key": 1,
+      "low": 500,
+      "high": 2000,
+      "invert": false
+    },
+    {
+      "id": 1,
+      "city": 0,
+      "level": 1,
+      "on": true,
+      "auto": false,
+      "key": 1,
+      "low": 500,
+      "high": 2000,
+      "invert": false
+    },
+    {
+      "id": 2,
+      "city": 0,
+      "level": 1,
+      "on": true,
+      "auto": false,
+      "key": 1,
+      "low": 500,
+      "high": 2000,
+      "invert": false
+    },
+    {
+      "id": 3,
+      "city": 0,
+      "level": 1,
+      "on": true,
+      "auto": false,
+      "key": 1,
+      "low": 500,
+      "high": 2000,
+      "invert": false
+    }
+  ],
+  "jobs": [],
+  "event": 0,
+  "logs": [],
+  "history": [],
+  "won": false
+}

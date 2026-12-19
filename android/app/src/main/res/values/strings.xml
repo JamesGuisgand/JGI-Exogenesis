@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JGI Exogenesis</string>
+    <string name="title_activity_main">JGI Exogenesis</string>
+    <string name="package_name">fr.guisgandjames.exogenesis</string>
+    <string name="custom_url_scheme">fr.guisgandjames.exogenesis</string>
+</resources>

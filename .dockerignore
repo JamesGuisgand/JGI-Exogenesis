@@ -1,0 +1,9 @@
+node_modules
+dist
+android
+.git
+.env*
+*.zip
+*.html.bak
+Exogenesis.html
+.codex

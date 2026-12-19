@@ -1,0 +1,14 @@
+# Registre scientifique initial
+Consultation le 17 décembre 2026. Aucune licence générale de redistribution des pages, publications ou médias n’est supposée. Seuls des faits numériques, des résumés originaux et des liens sont utilisés. « Non publiée » signifie que la source consultée ne fournit pas de marge utilisable ici.
+
+| Source et date | Donnée et unité | Incertitude et usage | Droits du document |
+|---|---|---|---|
+| D. R. Williams, NASA GSFC, [Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), mise à jour 13/11/2026 | Terre, Lune, Mars respectivement 9,8 / 1,6 / 3,7 m/s², 15 / −20 / −65 °C. 1 et 0 bar arrondis pour Terre et Lune. Diamètre équatorial martien 6 792 km | Arrondis de tableau, incertitudes non publiées. Rayon équatorial traité comme sphérique. Exosphère lunaire négligée. Pas de climat régional mesuré. | NASA, valeurs factuelles seules |
+| NASA, [Mars Terraforming Not Possible Using Present-Day Technology](https://www.nasa.gov/news-release/mars-terraforming-not-possible-using-present-day-technology/), 30/07/2018 | Pression martienne ≈ 0,6 % de celle de la Terre, soit ≈ 600 Pa pour 1 bar | Valeur moyenne indicative, variable. Préférée à 0,01 bar très arrondi dans le tableau | NASA, synthèse originale |
+| B. M. Jakosky et C. S. Edwards, [Inventory of CO₂ available for terraforming Mars](https://doi.org/10.1038/s41550-018-0529-6), 2018 | Limites de mobilisation du CO₂, qualitatives | Conclusion consultée via la synthèse NASA précédente. Stocks profonds incertains. Ne démontre pas une impossibilité universelle | Nature Astronomy, article non reproduit |
+| NASA/JPL, [The Sound of MOXIE at Work on Mars](https://science.nasa.gov/resource/the-sound-of-moxie-at-work-on-mars/), 06/09/2023 | 122 g cumulés, 16 essais, pic de 12 g/h | Incertitude non publiée. Projection du pic, aucune garantie de continuité | NASA/JPL, ni audio ni image repris |
+| NASA Science, [Weather on the Moon](https://science.nasa.gov/moon/weather-on-the-moon/), date de page non reprise | Contrastes thermiques lunaires, qualitatif | La moyenne ne décrit pas les extrêmes. Non simulés | NASA, lien |
+| NASA Science, [Mars Facts](https://science.nasa.gov/mars/facts/), date de page non reprise | Atmosphère dominée par le CO₂ | Pas de fractions régionales inférées | NASA, lien |
+| NIST, [CODATA 2022](https://physics.nist.gov/cgi-bin/cuu/Value?sigma), 2022 | Constante de Stefan-Boltzmann en W m⁻² K⁻⁴ | Définition exacte, valeur arrondie dans le code. Fonction isolée | NIST, nombre seul |
+
+Les dates de campagne, les refuges, le climat 2090, les ressources, les pressions intérieures, le mélange à 21 %, le rendement, les profils et tous les prix sont des hypothèses ludiques. Les cartes ne reprennent aucune géographie réelle. Une revue avec traçabilité ligne par ligne reste nécessaire avant V1.

@@ -1,0 +1,15 @@
+services:
+  exogenesis:
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "${TRAEFIK_NETWORK:-traefik}"
+      traefik.http.routers.exogenesis.rule: "Host(`${EXO_DOMAIN:-exogenesis.guisgand-james.fr}`)"
+      traefik.http.routers.exogenesis.entrypoints: "${TRAEFIK_ENTRYPOINT:-websecure}"
+      traefik.http.routers.exogenesis.tls: "true"
+      traefik.http.routers.exogenesis.tls.certresolver: "${TRAEFIK_RESOLVER:-letsencrypt}"
+      traefik.http.services.exogenesis.loadbalancer.server.port: "80"
+networks:
+  proxy:
+    external: true
+    name: "${TRAEFIK_NETWORK:-traefik}"
