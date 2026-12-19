@@ -32,3 +32,24 @@ Les liens donnent accès aux travaux ou notices. Revue ciblée de pages officiel
 | Williams, NASA GSFC, fiche métrique référencée ci-dessus | Diamètres équatoriaux Mars, Terre, Lune de 6 792, 12 756, 3 475 km | Division par deux et conversion en mètres pour le calcul de coquille mince |
 
 Le démonstrateur MOXIE et l’inventaire de Jakosky et Edwards sont détaillés dans le tableau précédent. La capacité de conversion en kg/h, la durée de lot, la fraction de transformation, les pertes du réseau, le capital, les taux de change implicites, les délais de transport et les économies d’échelle relèvent du réglage du jeu. L’étiquette 2026 des procédés synthétise un niveau de preuve du principe de référence et non une évaluation TRL officielle.
+V0.2.1 • Aucun paramètre physique nouveau. Les règles de clôture horaire sont des choix numériques.
+V0.3 • Mars Fact Sheet, Williams, 19 mai 2025, 636 Pa et rayon 3389,5 km. Voir le complément V0.3.
+Les réglages des quatre démonstrations sont des scénarios éditoriaux du projet, 18 décembre 2026.
+
+## Registre V0.3 • consultation du 18 décembre 2026
+
+Les sources ci-dessous priment pour les calculs des trois campagnes industrielles. Les valeurs V0.1 et V0.2 restent documentées pour la reprise historique. Les citations sont des liens, aucune image ou publication nouvelle n'est incorporée. Données factuelles et synthèse originale uniquement. Les droits et éventuelles exceptions restent ceux de chaque institution ou éditeur. Une incertitude non donnée reste inconnue.
+
+| Source | Données et rôle | Limites et statut |
+|---|---|---|
+| D. R. Williams, NASA GSFC, [Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html), 19 mai 2025 | Rayon volumétrique 3 389,5 km, g moyen 3,73 m/s², 6,36 mbar, masse de l'ordre de 2,5 × 10¹⁶ kg, composition en % et ppm | Variabilité locale et saisonnière, plage indicative de 400 à 870 Pa. Sélection puis normalisation de six espèces |
+| NASA GSFC, [Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) et [Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html), consultation 2026 | Rayons volumiques en km, gravité moyenne en m/s² | Sphères moyennes sans relief. L'accélération locale varie |
+| NOAA JetStream, [The Atmosphere](https://www.noaa.gov/jetstream/atmosphere), consultation 2026 | Air sec en volume, 78,084 % N₂, 20,946 % O₂, 0,934 % Ar, environ 0,042 % CO₂, vapeur variable | L'humidité de la campagne est un réglage. Pas de climat historique reconstruit |
+| NASA, [LADEE Fact Sheet](https://science.nasa.gov/wp-content/uploads/2023/05/ladee-fact-sheet-20130129.pdf), 2013 | Exosphère lunaire, collisions rares | Pas de prédiction d'une transition artificielle |
+| NIST, [CODATA 2022](https://physics.nist.gov/cgi-bin/cuu/Value?r=) | Constante molaire des gaz en J/(mol·K), arrondie dans le code | Le modèle de gaz idéal demeure approximatif |
+| NASA, [MAVEN et vent solaire](https://www.nasa.gov/news-release/nasa-mission-reveals-speed-of-solar-wind-stripping-martian-atmosphere/), 2015 et [sputtering observé sur Mars](https://science.nasa.gov/missions/maven/nasas-maven-makes-first-observation-of-atmospheric-sputtering-at-mars/), 29 mai 2025 | Observation de mécanismes non thermiques | Aucune calibration des taux arbitraires du jeu sur ces résultats |
+| NASA, [NASA-STD-3001 vol. 2](https://www.nasa.gov/wp-content/uploads/2025/05/nasa-std-3001-vol-2.pdf), 2025 §6.2.1.3 et [OCHMO TB-047](https://www.nasa.gov/wp-content/uploads/2024/07/ochmo-tb-047-crew-survivability.pdf), 2024 | Repère de pression partielle CO₂ à 3 mmHg sur une heure, soit près de 400 Pa, survie de l'équipage | Indicateurs simplifiés. Le modèle ignore la pression inspirée corrigée et la physiologie |
+| CDC/NIOSH, [Carbon monoxide](https://www.cdc.gov/niosh/idlh/630080.html), consultation 2026 | 35 ppm comme repère professionnel moyenné pour le CO | Alerte instantanée fictive. Ni durée d'exposition calculée ni seuil universel |
+| NASA NTRS, [document 20260003925](https://ntrs.nasa.gov/api/citations/20260003925/downloads/20260003925.pdf), 2026 | Dépendance de l'inflammabilité aux conditions d'essai | Les seuils de l'interface ne proviennent pas de cet essai |
+
+Pour MOXIE, les procédés de production et le bilan du CO₂ martien, voir les entrées NASA, Jakosky et Edwards et les DOI de la section industrielle ci-dessus. Les débits de production par occupant, le coefficient de captage et les poches accessibles sont des paramètres de jeu. Aucun de ces réglages ne constitue une mesure de terrain.

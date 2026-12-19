@@ -1,6 +1,7 @@
-# File de travail
-1. Construire un APK sur un environnement Android SDK 35 avec JDK 21. Vérifier import/export, fermeture forcée et redémarrage sur téléphone physique. Rejouer le test de pression et celui d’une livraison après veille.
-2. Séparer les historiques de mesures de leurs positions numériques. Tester avec de grands réseaux, réduire les écritures et déplacer les longues reprises dans un worker.
-3. Améliorer le bilan des consommables et l’économie. Ajouter matières d’investissement, personnel, stocks alimentaires et eau consommée par colonie, financement, coût effectif des importations dans les marges.
-4. Remplacer les fournisseurs abstraits par des contrats à capacités documentées. Ajouter des routes de transport intraplanétaires et tester leurs interruptions.
-5. Pour V0.3, comparer les deltas de gaz à un modèle de référence, tester les pressions partielles et la conservation des éléments à plusieurs échelles. Priorité scientifique au CO coproduit et à la composition des simulants.
+# Priorités après la 0.3.0-alpha.1
+
+1. Vérifier import, export, veille prolongée et arrêt forcé avec SDK 35, JDK 21 et téléphone physique. Rejouer les quatre démonstrations, le fret et les seuils en WebView.
+2. Relier les consommables alimentaires du marché à la respiration avec un bilan élémentaire complet. Borner les filtres. Détailler les incidents, les secours et la démographie par ville.
+3. Étendre le planificateur aux chaînes industrielles et à plusieurs fournisseurs, intégrer le temps de déploiement et les retours de coproduits. Tester les ordres extrêmes.
+4. Quantifier les domaines physiques de rétention, les très petites pertes et le régime lunaire. Faire relire les fiches par procédé. Compléter le modèle thermique dans la branche V0.4 après validation.
+5. Mesurer les coûts de sauvegarde et de retour du worker à 500 installations. Comparer les temps d'exécution sur téléphone. Rendre les données manquantes de l'historique visibles comme telles.

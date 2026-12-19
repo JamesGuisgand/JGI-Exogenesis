@@ -1,3 +1,4 @@
+import { ensure, fits, external, refresh, trace } from "./atmosphere.ts";
 import { type Game, H } from "./data.ts";
 import { goods, gases } from "./chemistry.ts";
 import { move, capacity, levels, freightCap, type Shipment } from "./ledger.ts";
@@ -178,7 +179,11 @@ export function deliver(g: Game) {
       g.money += x.price * H;
       a.trade += x.price;
     } else {
-      if (s.stock[x.k] + x.q > capacity(g, x.city, x.k)) return true;
+      if (s.stock[x.k] + x.q > capacity(g, x.city, x.k)) {
+        if (x.due === g.t)
+          log(g, "Quai saturé · " + x.k + "|Dock full · " + x.k);
+        return true;
+      }
       move(g, s, x.k, x.q, bodies[x.other].split("|")[0], s.id);
       a.imports[x.k] += x.q;
     }
@@ -227,16 +232,19 @@ export function routeGas(
     (toHab && !["o2", "n2"].includes(k))
   )
     return false;
-  // Volume de référence global fixe. 1 kg O2 donne 80 Pa, N2 91 Pa.
-  const pa = ((k === "o2" ? 80 : 91) * q) / 1000;
-  if (toHab && g.p / H + pa > 100000) return false;
-  move(g, s, k, -q, s.id, toHab ? "Habitat" : "↑");
+  const sky = ensure(g),
+    c = sky.rooms[i];
+  if (toHab && !fits(c, k, q)) return false;
+  move(g, s, k, -q, s.id, toHab ? "Habitat" : "Ω");
   if (toHab) {
+    c.air[k] += q;
     a.habitat[k] += q;
-    g.p += Math.round(pa * H);
+    trace(sky, g.t, s.id, s.id + ".hab", k, q);
+    refresh(g);
   } else {
-    a.air[k] += q;
+    external(sky, g.t, k, BigInt(q), s.id);
     a.injected[k] += q;
+    a.air[k] += q;
   }
   return true;
 }

@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { moxie, shellMass } from "./science";
+import { kgPa } from "./atmosphere";
+import { moxie } from "./science";
 export function Lab({ tr }: { tr: (v: string) => string }) {
   const [hours, T] = useState(24),
     [count, N] = useState(1);
   const { oxygenKg, coKg, feedKg } = moxie(hours, count);
-  const mass = shellMass(1, 3396000, 3.7);
+  const mass = kgPa(0);
   return (
     <article>
       <h3>{tr("Laboratoire · Mars|Lab · Mars")}</h3>

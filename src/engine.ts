@@ -1,3 +1,7 @@
+import { airOffset } from "./data.ts";
+import { airValues, indoor, ensure, refresh } from "./atmosphere.ts";
+import { lifeHour } from "./life.ts";
+import { qualify } from "./batches.ts";
 import { processHour, telemetry } from "./factory.ts";
 import { deliver, nextDue } from "./trade.ts";
 import { levels } from "./ledger.ts";
@@ -20,11 +24,10 @@ export const values = (g: Game) => [
   +g.logs.some(([t, m]) => t === g.t && m.startsWith("⚒")),
   +g.logs.some(([t, m]) => t === g.t && m.startsWith("⚗")),
   +!!g.event,
-  g.ind
-    ? oxygen(g.w === 6 ? 100000 : 54000) + g.ind.habitat.o2 * 0.08
-    : oxygen(g.p / H),
+  g.ind ? indoor(ensure(g).rooms[0]).partial.o2 : oxygen(g.p / H),
   regional(g),
   ...(g.ind ? telemetry(g) : []),
+  ...(g.sky ? airValues(g) : []),
 ];
 export function goals(g: Game) {
   if (g.ind)
@@ -96,20 +99,30 @@ function complete(g: Game) {
   g.jobs = g.jobs.filter((j) => j.end > g.t);
 }
 export function settle(g: Game) {
+  if (g.sky) refresh(g);
   const v = g.sites.some((s) => s.auto) ? values(g) : [];
   for (let s of g.sites)
     if (s.auto) {
       const local =
-        s.key >= 14 && s.key < 14 + ids.length && g.ind
-          ? g.ind.stores[s.city].stock[ids[s.key - 14]] / 1000
-          : v[s.key];
+        s.key >= airOffset && g.sky
+          ? airValues(g, s.city)[s.key - airOffset]
+          : s.key >= 14 && s.key < 14 + ids.length && g.ind
+            ? g.ind.stores[s.city].stock[ids[s.key - 14]] / 1000
+            : v[s.key];
       if (local <= s.low) s.on = !s.invert;
       else if (local >= s.high) s.on = s.invert;
     }
   const current = g.rules.length ? values(g) : [];
-  const hits = g.rules.map((r) =>
-    r.above ? current[r.key] >= r.target : current[r.key] <= r.target,
-  );
+  const hits = g.rules.map((r) => {
+    const x =
+      r.colony && g.sky && r.key >= airOffset
+        ? airValues(
+            g,
+            g.cities.findIndex((c) => c.id === r.colony),
+          )[r.key - airOffset]
+        : current[r.key];
+    return r.above ? x >= r.target : x <= r.target;
+  });
   if (
     !g.won &&
     goals(g).every(([x, y]) => x >= y) &&
@@ -138,6 +151,7 @@ export function run(g: Game, ms: number) {
   const end = g.t + Math.max(0, Math.floor(ms));
   settle(g);
   while (!g.paused && g.t < end) {
+    qualify(g);
     const f = flux(g),
       r = f.rates;
     let dt = Math.min(
@@ -151,6 +165,7 @@ export function run(g: Game, ms: number) {
       caps = [1e9, g.ind ? Number.MAX_SAFE_INTEGER / H : 1e7, 100000, 1000];
     function cross(k: number, x: number) {
       if (k === 9) {
+        if (g.sky) return;
         k = 2;
         x /= 0.21;
       }
@@ -188,8 +203,10 @@ export function run(g: Game, ms: number) {
     complete(g);
     if (g.t % H === 0) {
       const now = flux(g);
-      if (result) migrate(g, result.hab, result.short ? -1 : 0);
-      else migrate(g, now.cap, now.power);
+      if (result) {
+        const severe = lifeHour(g);
+        migrate(g, result.hab, result.short || severe ? -1 : 0);
+      } else migrate(g, now.cap, now.power);
       hazard(g);
       if (!g.ind) resupply(g);
       if (g.t % (6 * H) === 0) {

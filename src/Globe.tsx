@@ -1,3 +1,4 @@
+import { exterior, indoor } from "./atmosphere";
 import React, { useEffect, useRef, useState } from "react";
 import { Vector3 } from "three";
 import { Plus, Minus, LocateFixed, Layers3 } from "lucide-react";
@@ -108,7 +109,19 @@ export default function Globe({
     Math.hypot(a[0] - b[0], a[1] - b[1]);
   return (
     <div className="space">
-      <div className={"sphere " + w.id} style={{ width: zoom * 87 + "%" }}>
+      <div
+        className={"sphere " + w.id}
+        style={{
+          boxShadow: g.sky
+            ? g.w === 5
+              ? "none"
+              : "0 0 " +
+                (4 + Math.min(50, Math.sqrt(exterior(g.sky).p) * 0.18)) +
+                "px #68cfff66"
+            : undefined,
+          width: zoom * 87 + "%",
+        }}
+      >
         <canvas
           ref={ref}
           width={size}
@@ -153,6 +166,14 @@ export default function Globe({
             v.z > 0 && (
               <button
                 className="pin"
+                title={
+                  g.sky
+                    ? g.sites.filter((x) => x.city === i).length +
+                      " ⚙ · " +
+                      (indoor(g.sky.rooms[i]).p / 1000).toFixed(1) +
+                      " kPa"
+                    : p.name
+                }
                 key={i}
                 style={{ left: 50 + 50 * v.x + "%", top: 50 - 50 * v.y + "%" }}
                 onClick={() => select(i)}

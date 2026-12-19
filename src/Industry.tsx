@@ -40,7 +40,7 @@ import {
   quota,
   available,
 } from "./trade";
-import { shellMass } from "./science";
+import { kgPa, R as gasR } from "./atmosphere";
 import { jump } from "./engine";
 type Props = {
   g: Game;
@@ -183,14 +183,11 @@ export function Industry({ g, city, tr, act, select, inspect, open }: Props) {
     first = Object.keys(proc.input)[0];
   const factor = (Math.max(0, Number(kg)) * 1000) / proc.input[first],
     lot = batch(proc, 1, a.mode);
-  const target = shellMass(
-    Math.max(0, +pressure),
-    [3396000, 1737500, 6378000][base],
-    w.g,
-  );
+  const target = Math.max(0, +pressure) * kgPa(base);
+  const room = g.sky!.rooms[city];
   const annual = ((quota(g) / 1000) * 365) / 30;
   const running = (a.stores.reduce((v, s) => v + s.in[k], 0) / 1000) * 8760;
-  const oxMass = +pressure / 80;
+  const oxMass = (+pressure * room.volume * 32) / (gasR * room.temp * 1000);
   const price = quote(g, city, other, k, 1000000, false);
   const center = a.stores[0];
   return (
@@ -416,10 +413,10 @@ export function Industry({ g, city, tr, act, select, inspect, open }: Props) {
               </div>
               {gases.includes(k) && (
                 <small>
-                  {tr("Ajouté aux habitats|Added to habitats")}{" "}
-                  {n(a.habitat[k] / 1000)} kg · {tr("Injecté|Released")}{" "}
-                  {n(a.injected[k] / 1000)} kg · {tr("Capté|Captured")}{" "}
-                  {n(a.captured[k] / 1000)} kg
+                  {tr("Atmosphère intérieure|Indoor gas")}{" "}
+                  {n(g.sky!.rooms[city].air[k] / 1000)} kg ·{" "}
+                  {tr("Injecté|Released")} {n(a.injected[k] / 1000)} kg ·{" "}
+                  {tr("Capté|Captured")} {n(a.captured[k] / 1000)} kg
                 </small>
               )}
               <small>
@@ -771,7 +768,7 @@ export function Industry({ g, city, tr, act, select, inspect, open }: Props) {
                 )}
                 {row(
                   "Masse extérieure suivie|Tracked external mass",
-                  exp(a.air[k] / 1000) + " kg",
+                  exp(Number(g.sky!.world[k]) / 1000) + " kg",
                 )}
                 {row(
                   "Production extrapolée|Projected production",

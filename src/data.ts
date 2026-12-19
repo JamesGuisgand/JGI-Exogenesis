@@ -1,3 +1,4 @@
+import { airKeys, airNames, globalState } from "./atmosphere.ts";
 import { extra, ledger, type Ledger } from "./ledger.ts";
 import { ids, goods } from "./chemistry.ts";
 import { keys } from "./buildings.ts";
@@ -106,12 +107,34 @@ metrics.push(
       .join("|"),
   ),
 );
+export const metricKeys = [
+  "credits",
+  "water",
+  "cabin.pressure",
+  "bio",
+  "people",
+  "power",
+  "build",
+  "research",
+  "hazard",
+  "cabin.o2",
+  "temperature",
+  "delivery",
+  "blocked",
+  "maintenance",
+  ...ids.map((k) => "kg." + k),
+  ...ids.map((k) => "fill." + k),
+];
+export const airOffset = metricKeys.length;
+metricKeys.push(...airKeys);
+metrics.push(...airNames);
 export const H = 3600000;
 export const start = (w: number) => Date.UTC(worlds[w].year, 0, 1);
 export function initial(w = 0, d = 0, wall = Date.now(), mode = 1) {
   const earth = worlds[w].id === "earth";
   return {
-    v: 2,
+    v: w >= 4 ? 3 : 2,
+    sky: w >= 4 ? globalState(w - 4) : null,
     ind: (w >= 4 ? ledger(w, mode) : null) as Ledger | null,
     w,
     d,
@@ -123,7 +146,12 @@ export function initial(w = 0, d = 0, wall = Date.now(), mode = 1) {
     deadline: 0,
     until: 0,
     any: true,
-    rules: [] as { key: number; above: boolean; target: number }[],
+    rules: [] as {
+      key: number;
+      above: boolean;
+      target: number;
+      colony?: string;
+    }[],
     money: profiles[d].capital * H * (w >= 4 ? 3 : 1),
     water: 2400 * H,
     p: (earth ? 100000 : 54000) * H,

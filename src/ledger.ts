@@ -51,6 +51,10 @@ export function ledger(w: number, mode: number) {
   });
   return {
     mode,
+    duty: [] as string[],
+    ceiling: 0,
+    bus: 0,
+    opening: [] as Mix[],
     stores: [base],
     air: { ...blank(), co2: w === 5 ? 0 : 900000000000 } as Mix,
     trapped: blank(),
@@ -79,6 +83,17 @@ export function extra(id: number, mode = 1) {
   );
   return {
     kind: keys[id],
+    routes: {} as Record<string, string>,
+    gasId:
+      (
+        {
+          separatorGas: "n2",
+          iceVent: "co2",
+          rockVent: "n2",
+          vault: "co2",
+          purify: "co2",
+        } as Record<string, string>
+      )[keys[id]] ?? "o2",
     recipe: r?.id ?? "",
     priority: [1, 6].includes(id) ? 0 : [2, 3, 7].includes(id) ? 1 : 2,
     status: "—",

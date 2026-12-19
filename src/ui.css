@@ -1006,3 +1006,115 @@ input[type="range"] {
   min-height: 32px;
   color: var(--a);
 }
+.airOpen {
+  background: linear-gradient(100deg, #123442, #142536);
+  color: #89e4ff;
+  border: 1px solid #47758a;
+}
+.airhero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 12px 6%;
+  background: radial-gradient(circle at 20% 60%, #173541, #101d2988);
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.airhero h2 {
+  margin: 4px 0;
+  font-size: 25px;
+}
+.donut,
+.donut > div {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.donut {
+  width: 152px;
+  flex: none;
+}
+.donut > div {
+  width: 78%;
+  background: #0d1924;
+}
+.gastable,
+.targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.gastable button {
+  margin: 0 !important;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.gastable i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.gastable b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.exact,
+.atlas .fact,
+.atlas small {
+  overflow-wrap: anywhere;
+}
+.atlas label,
+.routes label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 6px 0;
+}
+.atlas input[type="number"] {
+  width: 125px;
+  max-width: 52%;
+}
+.atlas select,
+.routes select {
+  max-width: 100%;
+}
+.amber {
+  color: #ffbe72;
+}
+.observed {
+  color: #80daff;
+}
+.spec {
+  color: #d39cff;
+}
+@media (max-width: 550px) {
+  .airhero {
+    padding: 10px;
+    gap: 14px;
+  }
+  .donut {
+    width: 105px;
+    font-size: 12px;
+  }
+  .airhero h2 {
+    font-size: 19px;
+  }
+  .gastable button {
+    font-size: 12px;
+    padding: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .atlas .fact {
+    flex-wrap: wrap;
+  }
+  .atlas .fact b {
+    font-size: 12px;
+  }
+}

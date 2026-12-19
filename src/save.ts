@@ -1,7 +1,15 @@
+import {
+  gas,
+  migrateSky,
+  reconstruct,
+  room,
+  globalState,
+} from "./atmosphere.ts";
+import { airOffset } from "./data.ts";
 import { keys, originalKeys } from "./buildings.ts";
 import { extra, ledger, sumStock } from "./ledger.ts";
 import { ids, recipes, allowed } from "./chemistry.ts";
-import { metrics } from "./data.ts";
+import { metrics, metricKeys } from "./data.ts";
 const legacy = [
   "solar",
   "hab",
@@ -27,6 +35,9 @@ export function encode(g: Game) {
   return JSON.stringify({
     ...g,
     campaign: campaigns[g.w],
+    metricOrder: metricKeys,
+    sites: g.sites.map((s) => ({ ...s, metric: metricKeys[s.key] })),
+    rules: g.rules.map((s) => ({ ...s, metric: metricKeys[s.key] })),
     research: g.tech.map((i) => projects[i]),
     jobs: g.jobs.map((j) => ({
       ...j,
@@ -60,7 +71,7 @@ export function restore(raw: string): Game {
         if (!legacy[j.id]) throw Error("Legacy job");
         j.id = keys.indexOf(legacy[j.id]);
       }
-  } else if (g.v === 2) {
+  } else if (g.v === 2 || g.v === 3) {
     if (g.campaign) g.w = campaigns.indexOf(g.campaign);
     if (g.research) g.tech = g.research.map((k: string) => projects.indexOf(k));
     delete g.campaign;
@@ -75,6 +86,46 @@ export function restore(raw: string): Game {
           : keys.indexOf(j.kind);
         delete j.kind;
       }
+  }
+  if (g.v === 2) {
+    g.sky = null;
+    for (const s of g.sites) {
+      s.routes ??= {};
+      s.gasId ??= "o2";
+    }
+    if (g.ind) {
+      const pa = g.p / 3600000;
+      if (g.w < 4 || g.w > 6) throw Error("World");
+      migrateSky(g);
+      reconstruct(g, pa);
+      g.v = 3;
+      if (!g.metricOrder)
+        for (const h of g.history) {
+          if (h.length !== airOffset + 1) throw Error("Bad historical metrics");
+          while (h.length < metricKeys.length + 1) h.push(0);
+        }
+    }
+  }
+  if (g.metricOrder) {
+    for (const s of [...g.sites, ...g.rules]) {
+      s.key = metricKeys.indexOf(s.metric);
+      delete s.metric;
+    }
+    if (g.ind)
+      g.history = g.history.map((row: number[]) => [
+        row[0],
+        ...metricKeys.map((key) => {
+          const i = g.metricOrder.indexOf(key);
+          return i < 0 ? 0 : row[i + 1];
+        }),
+      ]);
+    delete g.metricOrder;
+  }
+  if (g.ind) {
+    g.ind.duty ??= [];
+    g.ind.ceiling ??= 0;
+    g.ind.bus ??= 0;
+    g.ind.opening ??= [];
   }
   const n = Number.isSafeInteger,
     idx = (i: number, l: number) => n(i) && i >= 0 && i < l;
@@ -93,7 +144,7 @@ export function restore(raw: string): Game {
   const a = initial();
   shape(g, a);
   if (
-    g.v !== 2 ||
+    g.v !== (g.ind ? 3 : 2) ||
     !idx(g.w, worlds.length) ||
     !idx(g.d, profiles.length) ||
     ![1, 60, 600, 3600].includes(g.speed) ||
@@ -131,7 +182,7 @@ export function restore(raw: string): Game {
       s.level < 1 ||
       (!g.ind && s.id >= 9) ||
       !idx(s.level, 100000) ||
-      s.high - s.low < 1
+      (s.key >= airOffset ? s.high <= s.low : s.high - s.low < 1)
     )
       throw Error("Site");
   }
@@ -149,7 +200,11 @@ export function restore(raw: string): Game {
       throw Error("Job");
   for (const r of g.rules) {
     shape(r, { key: 1, above: true, target: 1 });
-    if (!idx(r.key, g.ind ? metrics.length : 11)) throw Error("Rule");
+    if (
+      (r.colony && !g.cities.some((c: any) => c.id === r.colony)) ||
+      !idx(r.key, g.ind ? metrics.length : 11)
+    )
+      throw Error("Rule");
   }
   for (const l of g.logs)
     if (!Array.isArray(l) || !n(l[0]) || typeof l[1] !== "string")
@@ -163,6 +218,82 @@ export function restore(raw: string): Game {
       throw Error("History");
   if (g.w >= 4 !== Boolean(g.ind)) throw Error("Scenario");
   if (g.ind) {
+    const sky = g.sky;
+    shape(sky, globalState(g.w - 4));
+    shape(sky.plan, globalState(g.w - 4).plan);
+    if (
+      !gas.includes(sky.plan.gas) ||
+      !Object.hasOwn(recipes, sky.plan.recipe) ||
+      !idx(sky.plan.origin, 3) ||
+      gas.some(
+        (k) => !Number.isFinite(sky.plan.ratio[k]) || sky.plan.ratio[k] < 0,
+      )
+    )
+      throw Error("Plan");
+    for (const pool of [sky.ice, sky.rock, sky.dissolved, sky.sequestered])
+      for (const k of gas)
+        if (!n(pool[k]) || pool[k] < 0) throw Error("Pocket");
+    if (
+      sky.body !== g.w - 4 ||
+      !idx(sky.loss, 4) ||
+      sky.rooms.length !== g.cities.length ||
+      sky.upperK <= 0 ||
+      sky.solar < 0
+    )
+      throw Error("Sky");
+    for (const obj of [sky.initial, sky.world, sky.lost])
+      for (const k of gas)
+        if (typeof obj[k] !== "string" || !/^\d{1,55}$/.test(obj[k]))
+          throw Error("Exact mass");
+    for (const c of sky.rooms) {
+      shape(c, room());
+      if (
+        c.temp <= 0 ||
+        c.volume <= 0 ||
+        c.leak < 0 ||
+        c.leak > 1 ||
+        !n(c.reserve) ||
+        c.reserve < 0 ||
+        !n(c.scrubbed) ||
+        c.scrubbed < 0 ||
+        !n(c.food) ||
+        c.food < 0
+      )
+        throw Error("Habitat");
+      for (const k of gas)
+        if (
+          !n(c.air[k]) ||
+          c.air[k] < 0 ||
+          !n(c.recovered[k]) ||
+          c.recovered[k] < 0 ||
+          !Number.isFinite(c.carry[k])
+        )
+          throw Error("Gas");
+    }
+    for (const s of g.sites) {
+      if (
+        !gas.includes(s.gasId) ||
+        (["iceVent", "purify"].includes(s.kind) && s.gasId !== "co2") ||
+        (s.kind === "rockVent" && s.gasId !== "n2") ||
+        !s.routes ||
+        Object.entries(s.routes).some(
+          ([k, v]) =>
+            !ids.includes(k) ||
+            typeof v !== "string" ||
+            ![
+              "stock",
+              "reserve",
+              "outside",
+              "habitat",
+              ...g.cities.map((c: any) => c.id),
+            ].includes(v),
+        )
+      )
+        throw Error("Router");
+    }
+    for (const h of sky.history)
+      if (typeof h.delta !== "string" || !/^-?\d+$/.test(h.delta))
+        throw Error("Trace");
     const a = g.ind,
       template = ledger(g.w, 0);
     shape(a, template);
@@ -247,7 +378,7 @@ export function write(key: string, g: Game, storage = localStorage) {
       old = restore(prev);
     } catch {}
     if (!old) throw Error("Preserve unreadable original");
-    if (JSON.parse(prev).v < 2 && !storage.getItem(key + ".original"))
+    if (JSON.parse(prev).v < 3 && !storage.getItem(key + ".original"))
       storage.setItem(key + ".original", prev);
     storage.setItem(key + ".bak", prev);
   }

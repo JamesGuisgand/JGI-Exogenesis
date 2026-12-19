@@ -1,3 +1,8 @@
+import { pumps } from "./life";
+import { Atlas, Routing } from "./Atlas";
+import { airOffset } from "./data";
+import { exterior, indoor } from "./atmosphere";
+import AdvanceWorker from "./advance.worker?worker&inline";
 import { Industry } from "./Industry";
 import { Factory } from "lucide-react";
 import { keys, plantName } from "./buildings";
@@ -91,6 +96,7 @@ const nav = [
   "Installation",
   "Rapport|Report",
   "Statistiques|Statistics",
+  "Atmosphère|Atmosphere",
 ];
 const icons = [
   Globe2,
@@ -138,7 +144,9 @@ function catchUp() {
   report = [g.t - t, ...values(g).map((x, i) => x - a[i])];
   return (gap > 60000 && !was) || (!!g.reason && !was);
 }
-const first = catchUp();
+const bigGap = () => !g.paused && (Date.now() - g.wall) * g.speed > 720 * H;
+let working = false;
+const first = !bigGap() && catchUp();
 const fmt = (x: number) =>
   x.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 const signed = (x: number) => (x > 0 ? "+" : "") + fmt(x);
@@ -161,6 +169,53 @@ function App() {
     [preview, P] = useState(""),
     [stat, S] = useState(0);
   const tr = (s: string) => s.split("|")[+en] ?? s.split("|")[0];
+  function background(ms = 0) {
+    if (working) return;
+    const before = values(g),
+      t = g.t,
+      now = Date.now(),
+      elapsed = now - g.wall;
+    const finish = (state: Game) => {
+      g = state;
+      working = false;
+      if (ms)
+        P(
+          "+" +
+            fmt((g.t - t) / H) +
+            " h · " +
+            tr(g.reason || "Avance terminée|Advance complete"),
+        );
+      else {
+        gap = elapsed;
+        report = [g.t - t, ...values(g).map((v, i) => v - before[i])];
+        open(10);
+      }
+      save();
+      paint();
+    };
+    working = true;
+    paint();
+    const fallback = () => {
+      if (ms) jump(g, ms);
+      else sync(g, now);
+      finish(g);
+    };
+    try {
+      const worker = new AdvanceWorker();
+      worker.onmessage = (e) => {
+        worker.terminate();
+        finish(e.data);
+      };
+      worker.onerror = (e) => {
+        e.preventDefault();
+        worker.terminate();
+        fallback();
+      };
+      worker.postMessage({ game: g, ms, now });
+    } catch {
+      fallback();
+    }
+  }
   function save() {
     try {
       write(key(slot), g);
@@ -174,12 +229,18 @@ function App() {
   function paint() {
     render((i) => i + 1);
   }
+  const [airPage, AirPage] = useState(0);
+  function atmosphere(p = 0) {
+    AirPage(p);
+    open(12);
+  }
   function open(i: number) {
     P("");
     T(i);
     paint();
   }
   function act(action: () => void) {
+    if (working) return;
     const wasPlaying = !g.paused;
     sync(g, Date.now());
     if (wasPlaying && g.paused) {
@@ -194,7 +255,10 @@ function App() {
   }
   useEffect(() => {
     save();
+    if (bigGap()) background();
     const tick = () => {
+      if (working) return;
+      if (bigGap() && !document.hidden) return background();
       if (!document.hidden) {
         const p = g.paused;
         if (!p && Date.now() - g.wall > 60000) {
@@ -209,10 +273,13 @@ function App() {
         if (!document.hidden) save();
       }, 10000);
     function hide() {
+      if (working) return;
       sync(g, Date.now());
       save();
     }
     function change() {
+      if (working) return;
+      if (!document.hidden && bigGap()) return background();
       if (document.hidden) hide();
       else {
         if (catchUp()) open(10);
@@ -307,11 +374,13 @@ function App() {
           {tr(
             r
               ? tech[i][2]
-              : g.ind && i === 3
-                ? "1 kg O₂ + 3 kg N₂ → habitat · 353 Pa/h"
-                : g.ind && machine
-                  ? machine.notes
-                  : b[i][8],
+              : g.ind && i === 1
+                ? "Volume sous pression · voir Atmosphère pour les fuites et la ventilation.|Pressurised volume · see Atmosphere for leaks and ventilation."
+                : g.ind && i === 3
+                  ? "1 kg O₂ + 3 kg N₂ → habitat · PV = nRT"
+                  : g.ind && machine
+                    ? machine.notes
+                    : b[i][8],
           )}
         </p>
         {g.ind && !r && (
@@ -319,6 +388,15 @@ function App() {
             {signed(machine ? -machine.kw : b[i][3])} kW · −
             {fixed({ id: i, level: 1 }, g.d)} ₡/h · {b[i][6]}{" "}
             {tr("places|beds")}
+            {(pumps[keys[i]] ||
+              keys[i] === "catcher" ||
+              keys[i] === "scrubber") && (
+              <p className="amber">
+                {tr(
+                  "Projection 2400 · transfert idéal, débit maximal par niveau. Échelle industrielle extraterrestre hypothétique.|2400 projection · ideal transfer, maximum rate per level. Off-world industrial scale is hypothetical.",
+                )}
+              </p>
+            )}
           </small>
         )}
         {g.ind && r && (
@@ -346,6 +424,15 @@ function App() {
           <small>
             {signed(b[i][3])} kW　{signed(b[i][4])} kg/h　{signed(b[i][5])}{" "}
             ₡/h　{b[i][6]} {tr("places|beds")}
+            {(pumps[keys[i]] ||
+              keys[i] === "catcher" ||
+              keys[i] === "scrubber") && (
+              <p className="amber">
+                {tr(
+                  "Projection 2400 · transfert idéal, débit maximal par niveau. Échelle industrielle extraterrestre hypothétique.|2400 projection · ideal transfer, maximum rate per level. Off-world industrial scale is hypothetical.",
+                )}
+              </p>
+            )}
           </small>
         )}
         <div className="row">
@@ -407,7 +494,7 @@ function App() {
     return metrics.map(
       (m, i) =>
         (g.ind
-          ? all || i < 5 || (i >= 14 && i < 14 + ids.length)
+          ? all || i >= airOffset || i < 5 || (i >= 14 && i < 14 + ids.length)
           : i < 11 && (all || i < 5)) && (
           <option key={i} value={i}>
             {tr(m)}
@@ -422,6 +509,7 @@ function App() {
       );
     act(() => {
       const t = g.t;
+      if (ms >= 720 * H) return background(ms);
       jump(g, ms);
       P(
         "+" +
@@ -451,12 +539,17 @@ function App() {
   const nOxygen = (g: Game) => fmt(g.ind!.stores[city].stock.o2 / 1000);
   return (
     <>
+      {working && (
+        <div className="shade" style={{ zIndex: 100 }}>
+          <article role="status">{tr("Calcul en cours…|Simulating…")}</article>
+        </div>
+      )}
       <header>
         <button className="brand" onClick={() => open(6)}>
           <Orbit />
           <div>
             EXOGENESIS
-            <small>JGI / INDUSTRIAL GENESIS</small>
+            <small>JGI / ATMOSPHERIC GENESIS</small>
           </div>
         </button>
         <section>
@@ -545,11 +638,21 @@ function App() {
               <Activity />
               {tr("Environnement|Environment")}
             </h3>
+            {g.sky && (
+              <button className="wide airOpen" onClick={() => atmosphere()}>
+                <Wind />
+                {tr("Atmosphère|Atmosphere")} ·{" "}
+                {g.w === 5
+                  ? tr("Exosphère|Exosphere")
+                  : fmt(exterior(g.sky).p) + " Pa"}
+              </button>
+            )}
             {[Thermometer, Gauge, Wind, Leaf].map((Icon, i) => (
               <button
                 className="line"
                 key={i}
                 onClick={() => {
+                  if (g.sky && (i === 1 || i === 2)) return atmosphere(1);
                   S([10, 2, 9, 3][i]);
                   open(11);
                 }}
@@ -568,8 +671,12 @@ function App() {
                     [
                       fmt(kelvin ? celsiusToK(v[10]) : v[10]) +
                         (kelvin ? " K" : " °C"),
-                      fmt(v[2] / 1000) + " kPa",
-                      fmt(v[9] / 1000) + " kPa",
+                      fmt((g.sky ? indoor(g.sky.rooms[city]).p : v[2]) / 1000) +
+                        " kPa",
+                      fmt(
+                        (g.sky ? indoor(g.sky.rooms[city]).partial.o2 : v[9]) /
+                          1000,
+                      ) + " kPa",
                       fmt(v[3]) + " %",
                     ][i]
                   }
@@ -697,7 +804,9 @@ function App() {
         >
           <div
             role="dialog"
-            className={"modal " + (tab === 4 && g.ind ? "works" : "")}
+            className={
+              "modal " + ((tab === 4 || tab === 12) && g.ind ? "works" : "")
+            }
             key={tab}
           >
             <div className="title">
@@ -708,6 +817,34 @@ function App() {
                 <X />
               </button>
             </div>
+            {tab === 12 && g.sky && (
+              <Atlas
+                g={g}
+                tr={tr}
+                act={act}
+                city={city}
+                select={C}
+                open={open}
+                inspect={(i) => {
+                  I(i);
+                  open(9);
+                }}
+                initialPage={airPage}
+              />
+            )}
+            {g.sky && [3, 7, 9, 11].includes(tab) && (
+              <button onClick={() => atmosphere(4)}>
+                <Wind />
+                {tr("Lexique atmosphérique|Atmospheric glossary")}
+              </button>
+            )}
+            {g.sky && tab === 1 && (
+              <button onClick={() => atmosphere(1)}>
+                <Wind />
+                {tr("Atmosphère intérieure|Indoor atmosphere")} ·{" "}
+                {g.cities[city].name}
+              </button>
+            )}
             {g.jobs.length > 0 && [1, 2, 3, 5, 9].includes(tab) && (
               <article>
                 {g.jobs.map((j, i) => (
@@ -986,12 +1123,20 @@ function App() {
                       act(() =>
                         g.rules.push({
                           key: metric,
+                          colony:
+                            metric >= airOffset ? g.cities[city].id : undefined,
                           above: d.get("op") === "1",
                           target: Number(d.get("target") ?? 1),
                         }),
                       );
                     }}
                   >
+                    {metric >= airOffset && (
+                      <small>
+                        {g.cities[city].name} ·{" "}
+                        {tr("fin de lot horaire|hourly batch end")}
+                      </small>
+                    )}
                     <select value={metric} onChange={(e) => K(+e.target.value)}>
                       {options()}
                     </select>
@@ -1019,6 +1164,8 @@ function App() {
                       key={i}
                       onClick={() => act(() => g.rules.splice(i, 1))}
                     >
+                      {r.colony &&
+                        g.cities.find((c) => c.id === r.colony)?.name + " · "}
                       {tr(metrics[r.key])} {r.above ? "≥" : "≤"} {r.target} ×
                     </button>
                   ))}
@@ -1171,7 +1318,7 @@ function App() {
                       const raw = await file.text(),
                         loaded = restore(raw),
                         i = nextSlot();
-                      if (JSON.parse(raw).v < 2)
+                      if (JSON.parse(raw).v < 3)
                         localStorage.setItem(key(i) + ".original", raw);
                       switchTo(i, loaded);
                     } catch {
@@ -1184,7 +1331,8 @@ function App() {
             {tab === 7 && (
               <>
                 <h3>
-                  {tr(w.name)} · {w.g} m/s² · {w.temp} °C · ≈ {fmt(w.pa)} Pa
+                  {tr(w.name)} · {w.g} m/s² · {w.temp} °C · ≈{" "}
+                  {g.w === 5 ? "—" : fmt(g.sky ? exterior(g.sky).p : w.pa)} Pa
                 </h3>
                 <p>
                   {tr(
@@ -1234,19 +1382,31 @@ function App() {
                     <b>{tr(g.ind ? plantName(i) : a[0])}</b>
                     <p>
                       {tr(
-                        g.ind && i === 3
-                          ? "O₂ + N₂ → Habitat"
-                          : g.ind && i === 4
-                            ? "Minerai → stock|Ore → storage"
-                            : g.ind && i === 2
-                              ? "Glace locale → eau|Local ice → water"
-                              : a[8],
+                        g.ind && i === 1
+                          ? "Ventilation et appoint selon les stocks. Fuites réglables.|Ventilation and refill depend on inventory. Adjustable leakage."
+                          : g.ind && i === 3
+                            ? "O₂ + N₂ → Habitat"
+                            : g.ind && i === 4
+                              ? "Minerai → stock|Ore → storage"
+                              : g.ind && i === 2
+                                ? "Glace locale → eau|Local ice → water"
+                                : a[8],
                       )}
                     </p>
                     <small>
                       {signed(a[3])} kW ·{" "}
                       {signed(
-                        g.ind && i === 2 ? 15 : g.ind && i === 4 ? 0 : a[4],
+                        g.ind && pumps[keys[i]]
+                          ? pumps[keys[i]] / 1000
+                          : g.ind && keys[i] === "catcher"
+                            ? 2
+                            : g.ind && keys[i] === "scrubber"
+                              ? 5
+                              : g.ind && i === 2
+                                ? 15
+                                : g.ind && i === 4
+                                  ? 0
+                                  : a[4],
                       )}{" "}
                       kg/h ·{" "}
                       {signed(g.ind ? -fixed({ id: i, level: 1 }, g.d) : a[5])}{" "}
@@ -1273,7 +1433,7 @@ function App() {
                 <button className="wide" onClick={() => U(!kelvin)}>
                   °C / K　·　{kelvin ? "K" : "°C"}
                 </button>
-                <p>JGI Exogenesis · 0.2.0 α · AGPL-3.0</p>
+                <p>JGI Exogenesis · 0.3.0 α · AGPL-3.0</p>
                 <p>
                   {tr(
                     "Glissez pour tourner, pincez pour zoomer. Les colonies partagent leurs ressources. Une heure de jeu dure une minute à ×60. Ouvrez Archives pour changer de planète.|Drag to rotate and pinch to zoom. Colonies share resources. One game hour lasts one minute at ×60. Open Saves to change planets.",
@@ -1362,13 +1522,14 @@ function App() {
                     </button>
                   </article>
                 )}
+                {g.sky && <Routing g={g} tr={tr} act={act} index={index} />}
                 {build(s.id, index)}
                 <article>
                   <h3>{tr("Automatisation|Automation")}</h3>
                   {g.ind && (
                     <small>
                       {tr(
-                        "Les stocks de produits sont locaux. La pression et les mesures de tête sont globales.|Product inventories are local. Headline indicators and pressure are shared.",
+                        "Les seuils Habitat et les stocks suivent la ville du site. Ω désigne l’extérieur. Mesure en fin de lot horaire.|Habitat and inventory thresholds use the site city. Ω denotes outside. Hourly sampling.",
                       )}
                     </small>
                   )}
@@ -1383,7 +1544,14 @@ function App() {
                       const d = new FormData(e.currentTarget),
                         low = Number(d.get("low")),
                         high = Number(d.get("high"));
-                      if (high - low < 1) return E("Max − Min ≥ 1");
+                      if (
+                        Number(d.get("key")) >= airOffset
+                          ? high <= low
+                          : high - low < 1
+                      )
+                        return E(
+                          "Vérifiez les seuils · Min < Max|Check thresholds · Min < Max",
+                        );
                       act(() =>
                         Object.assign(s, {
                           low,
@@ -1490,12 +1658,15 @@ function App() {
                 <p>
                   {tr(
                     (g.ind && stat === 2
-                      ? "Pression initiale + injections O₂ et N₂|Initial pressure plus O₂ and N₂ injections"
+                      ? "Habitat 1 · PV = nRT"
                       : g.ind && stat === 3
                         ? "Serres alimentées|Powered greenhouses"
                         : g.ind && stat === 9
-                          ? "O₂ initial + injections|Initial O₂ plus injections"
-                          : desc[stat]) ?? "Industrie · total|Industry · total",
+                          ? "Habitat 1 · pO₂ = nO₂ RT/V"
+                          : stat >= airOffset
+                            ? "Ω ou habitat 1 · pas horaire|Ω or habitat 1 · hourly"
+                            : desc[stat]) ??
+                      "Industrie · total|Industry · total",
                   )}
                 </p>
                 <article>

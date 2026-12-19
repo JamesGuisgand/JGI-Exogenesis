@@ -17,12 +17,24 @@ Les 36 combinaisons monde × profil économique × science atteignent la victoir
 ## 06 • Distribution 0.2.0-alpha.1
 57 tests moteur passent. Les deux essais Chromium passent sur ordinateur et en émulation tactile, avec navigation clavier, passage hors ligne, achat puis réception et import de l’ancienne démonstration. La limite réelle à 1 h 30 avec retour 24 heures après ne laisse passer qu’un seul lot. Vite a compilé la PWA et le fichier autonome. Capacitor 7 a synchronisé le projet Android. L’essai Gradle a échoué dès le téléchargement, SDK absent. Les documents distinguent les conversions idéales des résultats expérimentaux. La prochaine étape est la vérification Android, puis la stabilisation des stocks et des pressions partielles. Voir BUGS.md et TODO.md.
 
+## 07 • V0.2.1
+Reprise du bundle 92776c5 et comparaison du HTML avec le ZIP. 57 tests moteur de référence, HTML 1440 et PWA 390 hors réseau réussis. Garde des lots interrompus, plafond de production électrique minimal et stock d’ouverture. Les arrivées à quai saturé restent en transit et la saturation est journalisée. Les clés des seuils et historiques sont sauvegardées. Trois nouvelles régressions passent. Le worker embarqué est à vérifier dans la compilation finale.
 
-## Import de Industrial Genesis · 0.2.0-alpha.1
+## 08 • Moteur V0.3
+BigInt en grammes sérialisés en chaînes décimales, conversion explicite kg et t, Dalton, PV=nRT, atmosphère artificielle lunaire sans pression déduite. Capture, routage, ventilation, respiration et pertes scénarisées. 76 tests réussis, dont les anciennes campagnes. Simulation de 200 × 365 jours, contrôles annuels des masses et de la sauvegarde. L’ajout d’un habitat faisait chuter durablement la pression, désormais l’appoint de N₂ débite le magasin local. Prochaine étape : écrans et validation navigateur.
 
-Le dépôt officiel est [JamesGuisgand/JGI-Exogenesis](https://github.com/JamesGuisgand/JGI-Exogenesis). Cet instantané est issu des sources de la distribution originale. Son identifiant Git d’archive est `92776c5390f0c43876c6de5f27ea947dc7707df2`. Les commits publics d’import sont datés de la publication. Les références d’archive identifient la provenance et ne sont pas des liens vers les commits publics.
+## 09 • Consultation, pilotage et démonstrations
+Les cinq vues Atmosphère, les circuits par produit, les seuils locaux et le halo sont reliés au moteur. Les quatre sauvegardes passent un aller-retour et une reprise simulée. La réserve martienne est stable à 120 habitants, ce que contrôle le test avec le flux réel. 80 tests moteur, HTML 1 440 px et PWA 390 px tactile hors connexion, y compris injection de 1 g vérifiée dans le stockage. La synchronisation Android passe. Le téléchargement de Gradle échoue avant compilation. Prochaine étape de livraison, vérifier la reconstruction du ZIP et du dépôt.
 
-Les 57 tests moteur sont passés. La compilation a reproduit le HTML original à l’octet près. Les essais Chromium à 1 440 px et à 390 px en émulation tactile, y compris la PWA hors connexion, ont réussi. [Rapport des essais](verification/publication-0.2.0-alpha.1.txt) · [Empreintes des livrables](verification/SHA256SUMS-0.2.0-alpha.1).
+## 10 • Validation alpha 1
+Le fichier de référence V0.2 et le dépôt provenant de son archive ont été contrôlés avant modification. Le tag v0.2.1 précède le modèle v3. Les journaux de verification/ incluent les 57 tests de départ, 80 tests actuels, 1 752 000 lots de campagne martienne sur 200 années de 365 jours, les scénarios tactiles et l'erreur réseau de Gradle. Les quatre nouveaux JSON ont été importés dans les deux navigateurs de test. Chaque année du test long vérifie le bilan extérieur et un aller-retour JSON. La suite à exécuter sur appareil physique est détaillée dans TODO.md. Les lois de perte, la physiologie et le planificateur restent exploratoires.
+
+
+## Import de Atmospheric Genesis · 0.3.0-alpha.1
+
+Le dépôt officiel est [JamesGuisgand/JGI-Exogenesis](https://github.com/JamesGuisgand/JGI-Exogenesis). Cet instantané est issu des sources de la distribution originale. Son identifiant Git d’archive est `23d0efbd3a9686d1cd0f5cbea6dcd5934a5542d9`. Les commits publics d’import sont datés de la publication. Les références d’archive identifient la provenance et ne sont pas des liens vers les commits publics.
+
+Les 80 tests moteur sont passés. La compilation a reproduit le HTML original à l’octet près. Les essais Chromium à 1 440 px et à 390 px en émulation tactile, y compris la PWA hors connexion, ont réussi. [Rapport des essais](verification/publication-0.3.0-alpha.1.txt) · [Empreintes des livrables](verification/SHA256SUMS-0.3.0-alpha.1).
 
 Pour reconstruire depuis Git avec Node.js 24, exécuter `npm ci`, `npm test` puis `npm run build`. Les fichiers compilés et les bundles Git des distributions sont exclus de l’arbre de sources. Les mentions de fichiers fournis dans le ZIP concernent la distribution originale. Voir [AGENTS.md](AGENTS.md) avant toute contribution.
 

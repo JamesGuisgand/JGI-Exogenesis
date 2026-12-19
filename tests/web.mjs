@@ -19,7 +19,7 @@ try {
     await p.goto(
       width === 390
         ? "http://127.0.0.1:8144/"
-        : "file://" + process.cwd() + "/Exogenesis-V0.2.html",
+        : "file://" + process.cwd() + "/Exogenesis-V0.3.html",
     );
     await p.waitForSelector("canvas");
     await p.waitForTimeout(600);
@@ -34,6 +34,32 @@ try {
     }
     const click = async (locator) =>
       width === 390 ? locator.tap() : locator.click();
+    await click(p.locator(".airOpen"));
+    const atlas = p.locator(".atlas");
+    assert.equal(await atlas.locator(".gastable button").count(), 8);
+    await p.screenshot({ path: "/tmp/air" + width + ".png" });
+    for (const i of [1, 2, 3, 4, 0]) {
+      await click(atlas.locator(".segments button").nth(i));
+      assert(
+        await p
+          .locator(".modal")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        "width " + width + " page " + i,
+      );
+    }
+    await atlas.getByLabel("Unités").selectOption("1");
+    assert((await atlas.locator(".gastable").innerText()).includes("ppm"));
+    const externalO2 = async () =>
+      BigInt(
+        await p.evaluate(
+          () => JSON.parse(localStorage["jgi.exo.0"]).sky.world.o2,
+        ),
+      );
+    const previous = await externalO2();
+    await atlas.getByLabel("Masse en kg").fill("0.001");
+    await click(atlas.getByText("Injecter", { exact: true }));
+    assert.equal(await externalO2(), previous + 1n);
+    await click(p.locator(".title button"));
     await click(p.locator(".industryOpen"));
     await p.waitForSelector(".focus");
     await p.screenshot({ path: "/tmp/works" + width + ".png" });
@@ -92,6 +118,25 @@ try {
     assert.equal(result.p / 3600000, 55125);
     assert.equal(result.t / 3600000, 4.5);
     assert(result.paused);
+    for (const [i, name] of [
+      "Mars-Habitat",
+      "Mars-Pression",
+      "Lune-Recyclage",
+      "Terre-Composition",
+    ].entries()) {
+      await click(p.locator("nav button").nth(6));
+      await p
+        .locator("input[type=file]")
+        .setInputFiles("demos/" + name + ".json");
+      await p.waitForFunction(
+        (slot) => localStorage.getItem("exo.slot") === slot,
+        String(i + 2),
+      );
+      await click(p.locator(".airOpen"));
+      await click(p.locator(".atlas .segments button").nth(1));
+      assert.equal(await p.locator(".gastable button").count(), 8);
+      await click(p.locator(".title button"));
+    }
     assert.deepEqual(errors, []);
     console.log(width, "OK");
     await p.close();

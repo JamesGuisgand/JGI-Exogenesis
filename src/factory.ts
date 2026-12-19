@@ -1,3 +1,5 @@
+import { collectable, ensure, external, fits, indoor } from "./atmosphere.ts";
+import { pumps, pump, deliverProduct, canRoute } from "./life.ts";
 import { type Game, H, profiles } from "./data.ts";
 import {
   type Mix,
@@ -87,14 +89,21 @@ export function telemetry(g: Game) {
 export function processHour(g: Game) {
   const a = g.ind!,
     central = a.stores[0],
-    { generation, available, battery } = grid(g);
+    { battery } = grid(g),
+    generation = a.ceiling,
+    available = Math.min(
+      a.bus,
+      generation + Math.floor((battery * 0.9) / 1000),
+    );
   let remaining = available,
     green = 0,
     recycle = 0,
     hab = 0;
   a.blocked = 0;
   for (const s of a.stores) for (const k of ids) s.in[k] = s.out[k] = 0;
-  for (const s of [...g.sites].sort((a, b) => a.priority - b.priority)) {
+  for (const [idx, s] of [...g.sites.entries()].sort(
+    (a, b) => a[1].priority - b[1].priority,
+  )) {
     const l = a.stores[s.city],
       r = recipes[s.recipe],
       power = draw(s);
@@ -109,12 +118,23 @@ export function processHour(g: Game) {
       s.status = "OFF";
       continue;
     }
+    if (!a.duty[idx]) {
+      s.status = "…";
+      continue;
+    }
     s.margin = -fixed(s, g.d);
     if (power > remaining) {
       fail("kW");
       continue;
     }
-    if (r) {
+    if (pumps[s.kind]) {
+      const q = pump(g, s);
+      if (!q) {
+        fail("Δ 0");
+        continue;
+      }
+      s.actual = q;
+    } else if (r) {
       if (!allowed(r, a.mode) || r.machine !== s.kind) {
         fail("Mode");
         continue;
@@ -122,13 +142,26 @@ export function processHour(g: Game) {
       const m = batch(r, s.level, a.mode),
         pool =
           r.source === "geo" ? l.geo : r.source === "air" ? a.air : l.stock;
-      const missing = Object.keys(m.input).find((k) => pool[k] < m.input[k]);
+      if (r.source === "air") {
+        const q = collectable(g.sky!, "co2", m.input.co2);
+        if (!q) {
+          fail("Ω CO₂");
+          continue;
+        }
+        m.input.co2 = m.output.co2 = q;
+      }
+      const missing = Object.keys(m.input).find(
+        (k) =>
+          (r.source !== "air" && pool[k] < m.input[k]) ||
+          (!r.source &&
+            (a.opening[s.city]?.[k] ?? 0) + l.in[k] - l.out[k] < m.input[k]),
+      );
       if (missing) {
         fail("− " + missing);
         continue;
       }
       const full = Object.keys(m.output).find(
-        (k) => l.stock[k] + m.output[k] > capacity(g, s.city, k),
+        (k) => !canRoute(g, s, k, m.output[k]),
       );
       if (full) {
         fail("Max · " + full);
@@ -136,22 +169,33 @@ export function processHour(g: Game) {
       }
       for (const [k, q] of Object.entries(m.input)) {
         if (r.source) {
-          pool[k] -= q;
-          if (r.source === "air") a.captured[k] += q;
+          if (r.source === "air") {
+            external(g.sky!, g.t, k, -BigInt(q), r.id);
+            a.captured[k] += q;
+          } else pool[k] -= q;
         } else {
           move(g, l, k, -q, l.id, r.id);
           l.out[k] += q;
         }
       }
       for (const [k, q] of Object.entries(m.output)) {
-        move(g, l, k, q, r.id, l.id);
-        l.in[k] += q;
+        deliverProduct(g, s, k, q);
         if (k === "o2") a.produced += q;
       }
       s.actual = total(m.output);
       s.margin += value(m.output) - (r.source ? 0 : value(m.input));
     } else if (s.kind === "gas") {
-      const factor = Math.min(s.level, Math.floor((100000 - g.p / H) / 353));
+      const room = ensure(g).rooms[s.city];
+      const factor = Math.max(
+        0,
+        Math.min(
+          s.level,
+          Math.floor(
+            ((room.limit - indoor(room).p) * room.volume) /
+              (8.314462618 * room.temp * (1000 / 32 + 3000 / 28)),
+          ),
+        ),
+      );
       if (!factor || l.stock.o2 < 1000 * factor || l.stock.n2 < 3000 * factor) {
         fail("O₂ / N₂ / Pa");
         continue;
@@ -186,7 +230,7 @@ export function processHour(g: Game) {
   const charging = Math.min(
     Math.max(0, generation - used) * 1000,
     Math.floor((capBattery(g) - battery) / 0.9),
-    Math.max(0, line(g) - used) * 1000,
+    Math.max(0, a.bus - used) * 1000,
   );
   const stored = Math.floor(charging * 0.9);
   central.loss +=

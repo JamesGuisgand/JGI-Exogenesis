@@ -7,8 +7,12 @@
 - V0.5 à V1.0. Biosphère, maintenance, flux de population et revue scientifique comparative. Conserver une base légère pour téléphone.
 - V2 PC. Campagne 2026, nations, régions hexagonales, logistique simultanée de plusieurs mondes. Préparation des identifiants seulement dans cette version.
 - V3. Exploration FPS facultative à étudier après la gestion territoriale.
+- V0.2.1. Stabilisation des lots, essais de reprise et calcul déporté.
+- V0.3 alpha • Bilans multigaz disponibles. Reste la validation des paramètres d’échappement.
+- Alpha 1 • Vues Atmosphère et quatre scénarios de démonstration intégrés.
+La validation suivante porte sur WebView, les filtres et le dimensionnement des projets avant intégration du climat.
 
 
 ## Suivi de publication
 
-Ce document conserve la feuille de route de Industrial Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.
+Ce document conserve la feuille de route de Atmospheric Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.
