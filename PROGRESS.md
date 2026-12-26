@@ -49,3 +49,6 @@ Base develop 40a9447 vérifiée par API et identité des 157 blobs, transport Gi
 ## 26 décembre 2026 • Climate Genesis alpha
 
 Étapes 8–12. Globe, ClimatePanel, forecast et projection.worker, tests web et bench4, version 0.4.0-alpha.1. Versions 2400 migrées au schéma 4. 98 tests moteur et contrôle de 200 années martiennes. Le rechargement rapide du globe pouvait terminer le décodage après démontage, désormais protégé. Rapports dans docs. Android bloqué par le téléchargement Gradle. Reprendre par les essais sur appareil et la validation énergétique multi-saison, voir BUGS et TODO.
+
+## 26 décembre 2026 • V0.4.1 en cours
+feature/v0.4.1-climate-stabilization depuis develop 4041a6c, arbre local cf62aced vérifié. Référence 98/98, build OK, 500 sites sur 720 h en 1998 ms. Git direct échoue sur TLS, accès authentifié via API. Prochaine étape, tutoriel sur une sauvegarde séparée. Limites observées dans forecast (décennie isolée), relief procédural et maillage fixe.
