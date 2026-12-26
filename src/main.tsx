@@ -1,3 +1,5 @@
+import { Home, Iris, Advisor } from "./tutorial/Iris";
+import type { Pilot } from "./tutorial/engine";
 import { ClimatePanel, steps } from "./ClimatePanel";
 import { mission, titles } from "./missions";
 import { mean, level } from "./climate";
@@ -127,7 +129,7 @@ const pics = [
 const key = (i: number) => "jgi.exo." + i;
 let slot = Number(localStorage.getItem("exo.slot") || 0);
 let warning = "";
-let g: Game;
+let g: Pilot;
 try {
   g = recover(key(slot)) ?? initial(4);
 } catch {
@@ -158,6 +160,33 @@ const stamp = (x: number) =>
   new Date(x).toISOString().slice(0, 16).replace("T", " ");
 const clock = (s: number) => stamp(start(g.w) + s);
 function App() {
+  const [detail, Detail] = useState(
+      Number(localStorage.getItem("exo.detail") ?? 1),
+    ),
+    [advisor, ShowAdvisor] = useState(
+      localStorage.getItem("exo.tips") !== "off",
+    );
+  const [home, HomeSet] = useState(localStorage.getItem("exo.slot") === null),
+    [gestures, G] = useState(0);
+  const props = {
+    g,
+    tr: (s: string) => tr(s),
+    act,
+    language: () => {
+      localStorage.setItem("exo.lang", en ? "fr" : "en");
+      lang(!en);
+    },
+    open: (i: number) => {
+      HomeSet(false);
+      open(i);
+    },
+    start: (next: Pilot) => {
+      G(0);
+      HomeSet(false);
+      switchTo(nextSlot(), next);
+    },
+  };
+
   const [, render] = useState(0),
     [en, lang] = useState(localStorage.getItem("exo.lang") === "en"),
     [tab, T] = useState(first ? 10 : 0),
@@ -543,17 +572,21 @@ function App() {
   const nOxygen = (g: Game) => fmt(g.ind!.stores[city].stock.o2 / 1000);
   return (
     <>
+      {home && <Home {...props} />}
+      {g.iris && tab === 0 && !home && (
+        <Iris key={slot} gestures={gestures} {...props} />
+      )}
       {working && (
         <div className="shade" style={{ zIndex: 100 }}>
           <article role="status">{tr("Calcul en cours…|Simulating…")}</article>
         </div>
       )}
       <header>
-        <button className="brand" onClick={() => open(6)}>
+        <button className="brand" onClick={() => HomeSet(true)}>
           <Orbit />
           <div>
             EXOGENESIS
-            <small>JGI / CLIMATE GENESIS</small>
+            <small>JGI / FIRST CONTACT</small>
           </div>
         </button>
         <section>
@@ -617,6 +650,9 @@ function App() {
       </header>
       <main>
         <Globe
+          gesture={(bit) => {
+            if (g.iris?.step === 0) G((prev) => prev | bit);
+          }}
           key={slot}
           inspect={(i) => {
             act(() => (g.climate!.focus = i));
@@ -628,6 +664,10 @@ function App() {
           tr={tr}
           select={(i) => {
             C(i);
+            if (g.iris?.step === 0) {
+              G((prev) => prev | 4);
+              return;
+            }
             open(1);
           }}
         />
@@ -660,42 +700,58 @@ function App() {
                   : fmt(exterior(g.sky).p) + " Pa"}
               </button>
             )}
-            {[Thermometer, Gauge, Wind, Leaf].map((Icon, i) => (
-              <button
-                className="line"
-                key={i}
-                onClick={() => {
-                  if (g.sky && (i === 1 || i === 2)) return atmosphere(1);
-                  S([10, 2, 9, 3][i]);
-                  open(11);
-                }}
-              >
-                <Icon />
-                {tr(
-                  [
-                    "Température|Temperature",
-                    "Pression habitat|Habitat pressure",
-                    "O₂ habitat",
-                    "Écosystème|Ecosystem",
-                  ][i],
-                )}
-                <b>
-                  {
+            {[Thermometer, Gauge, Wind, Leaf]
+              .slice(0, detail === 0 ? 3 : 4)
+              .map((Icon, i) => (
+                <button
+                  className="line"
+                  key={i}
+                  onClick={() => {
+                    if (g.sky && (i === 1 || i === 2)) return atmosphere(1);
+                    S([10, 2, 9, 3][i]);
+                    open(11);
+                  }}
+                >
+                  <Icon />
+                  {tr(
                     [
-                      fmt(kelvin ? celsiusToK(v[10]) : v[10]) +
-                        (kelvin ? " K" : " °C"),
-                      fmt((g.sky ? indoor(g.sky.rooms[city]).p : v[2]) / 1000) +
-                        " kPa",
-                      fmt(
-                        (g.sky ? indoor(g.sky.rooms[city]).partial.o2 : v[9]) /
-                          1000,
-                      ) + " kPa",
-                      fmt(v[3]) + " %",
-                    ][i]
-                  }
-                </b>
-              </button>
-            ))}
+                      "Température|Temperature",
+                      "Pression habitat|Habitat pressure",
+                      "O₂ habitat",
+                      "Écosystème|Ecosystem",
+                    ][i],
+                  )}
+                  <b>
+                    {
+                      [
+                        fmt(kelvin ? celsiusToK(v[10]) : v[10]) +
+                          (kelvin ? " K" : " °C"),
+                        fmt(
+                          (g.sky ? indoor(g.sky.rooms[city]).p : v[2]) / 1000,
+                        ) + " kPa",
+                        fmt(
+                          (g.sky
+                            ? indoor(g.sky.rooms[city]).partial.o2
+                            : v[9]) / 1000,
+                        ) + " kPa",
+                        fmt(v[3]) + " %",
+                      ][i]
+                    }
+                  </b>
+                </button>
+              ))}
+            {advisor && g.sky && !g.iris && (
+              <Advisor
+                g={g}
+                city={city}
+                tr={tr}
+                expert={detail === 2}
+                inspect={(i) => {
+                  I(i);
+                  open(9);
+                }}
+              />
+            )}
           </div>
           <div className="panel">
             <h3>
@@ -1489,16 +1545,38 @@ function App() {
                 >
                   Français / English　·　{en ? "EN" : "FR"}
                 </button>
+                <h3>Interface</h3>
+                {["Découverte|Discovery", "Standard", "Expert"].map((x, i) => (
+                  <button
+                    key={i}
+                    className={detail === i ? "active" : ""}
+                    onClick={() => {
+                      localStorage.setItem("exo.detail", String(i));
+                      Detail(i);
+                    }}
+                  >
+                    {tr(x)}
+                  </button>
+                ))}
+                <button
+                  className="wide"
+                  onClick={() => {
+                    localStorage.setItem("exo.tips", advisor ? "off" : "on");
+                    ShowAdvisor(!advisor);
+                  }}
+                >
+                  IRIS · {advisor ? "ON" : "OFF"}
+                </button>
                 <button className="wide" onClick={() => Q(!low)}>
                   {tr("Résolution|Resolution")} · {low ? 340 : 720} px
                 </button>
                 <button className="wide" onClick={() => U(!kelvin)}>
                   °C / K　·　{kelvin ? "K" : "°C"}
                 </button>
-                <p>JGI Exogenesis · 0.4.0 α · AGPL-3.0</p>
+                <p>JGI Exogenesis · 0.4.1 α · AGPL-3.0</p>
                 <p>
                   {tr(
-                    "Glissez pour tourner, pincez pour zoomer. Les colonies partagent leurs ressources. Une heure de jeu dure une minute à ×60. Ouvrez Archives pour changer de planète.|Drag to rotate and pinch to zoom. Colonies share resources. One game hour lasts one minute at ×60. Open Saves to change planets.",
+                    "Glissez pour tourner, pincez pour zoomer. Les stocks de chaque colonie sont distincts. Une heure de jeu dure une minute à ×60. Ouvrez Archives pour changer de planète.|Drag to rotate and pinch to zoom. Colonies have separate stores. One game hour lasts one minute at ×60. Open Saves to change planets.",
                   )}
                 </p>
                 <button onClick={() => open(7)}>{tr(nav[7])}</button>

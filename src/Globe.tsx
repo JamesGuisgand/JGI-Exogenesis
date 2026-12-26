@@ -31,12 +31,14 @@ export default function Globe({
   select,
   low,
   inspect,
+  gesture,
 }: {
   g: Game;
   tr: (s: string) => string;
   city: number;
   select: (i: number) => void;
   low: boolean;
+  gesture: (bit: number) => void;
   inspect: (i: number) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
@@ -182,6 +184,7 @@ export default function Globe({
     };
   }, [lon, lat, size, w, mode, bio, day, tick]);
   function scale(z: number) {
+    gesture(2);
     Z(Math.max(0.68, Math.min(1.75, z)));
   }
   function clear(e: React.PointerEvent) {
@@ -252,6 +255,7 @@ export default function Globe({
                 (zoom * dist(other, point(e))) / Math.max(1, dist(other, prev)),
               );
             else {
+              gesture(1);
               L((lon - ((e.clientX - prev[0]) * 0.006) / zoom) % (pi * 2));
               B(
                 Math.max(

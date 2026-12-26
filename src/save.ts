@@ -54,6 +54,9 @@ export function restore(raw: string): Game {
   if (
     g.iris !== undefined &&
     (!g.iris ||
+      g.w !== 4 ||
+      !g.ind ||
+      !g.sky ||
       !Number.isInteger(g.iris.step) ||
       g.iris.step < 0 ||
       g.iris.step > 27 ||

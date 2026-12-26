@@ -19,9 +19,9 @@ try {
     await p.goto(
       width === 390
         ? "http://127.0.0.1:8144/"
-        : "file://" + process.cwd() + "/Exogenesis-V0.4.html",
+        : "file://" + process.cwd() + "/Exogenesis-V0.4.1.html",
     );
-    await p.waitForSelector("canvas");
+    await p.waitForSelector("canvas");await p.locator("[data-tutorial-id=menu0]").click();
     await p.waitForTimeout(600);
     await p.screenshot({ path: "/tmp/" + width + ".png" });
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
