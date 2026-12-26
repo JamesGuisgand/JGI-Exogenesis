@@ -301,3 +301,34 @@ body:has(.irisBox) .zoom button:first-child,
 body:has([data-tutorial-id="orbit0"]) .pin {
   outline: 1px solid #ffc876;
 }
+.reaction {
+  display: grid;
+  text-align: center;
+  min-height: 28px;
+}
+.reaction span {
+  grid-area: 1/1;
+  animation: chemFlip 5s infinite;
+}
+.reaction span + span {
+  animation-delay: -2.5s;
+}
+@keyframes chemFlip {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  50%,
+  90% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction span {
+    animation: none;
+    grid-area: auto;
+  }
+}

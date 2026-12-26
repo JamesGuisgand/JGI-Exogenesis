@@ -114,18 +114,8 @@ export function climateDay(g: Game) {
     e = b === 0 ? 0.0934 : 0.0167,
     dist = (b === 0 ? 1.524 : 1) * (1 - e * Math.cos(year)),
     dec = (([25.2, 1.54, 23.44][b] * pi) / 180) * Math.sin(year);
-  const { water, co2, ch4 } = air.partial;
-  const tau =
-    b === 1
-      ? 0
-      : b === 2
-        ? 0.35 +
-          0.04 * Math.log1p(co2 / 5) +
-          0.028 * Math.log1p(water) +
-          0.01 * Math.log1p(ch4)
-        : 0.016 * Math.log1p(co2 / 20) +
-          0.01 * Math.log1p(water) +
-          0.005 * Math.log1p(ch4);
+  const { water } = air.partial;
+  const tau = opacity(b, air.partial);
   const avg = mean(g),
     project = c.project;
   c.dust = b === 0 ? (g.event ? 0.35 : c.dust * 0.93) : 0;
@@ -251,4 +241,19 @@ export function risk(g: Game, i: number) {
     0,
     (coast ? tide - 1 : r.sea ? level(r) - 2 : level(r) - r.alt - 30) - height,
   );
+}
+export function opacity(
+  b: number,
+  { water, co2, ch4 }: Record<string, number>,
+) {
+  return b === 1
+    ? 0
+    : b === 2
+      ? 0.35 +
+        0.04 * Math.log1p(co2 / 5) +
+        0.028 * Math.log1p(water) +
+        0.01 * Math.log1p(ch4)
+      : 0.016 * Math.log1p(co2 / 20) +
+        0.01 * Math.log1p(water) +
+        0.005 * Math.log1p(ch4);
 }

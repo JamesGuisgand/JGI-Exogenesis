@@ -16,7 +16,7 @@ import { quote } from "../trade";
 import { exterior, indoor } from "../atmosphere";
 import { saturation } from "../climate";
 import { grid, budget } from "../factory";
-import { H } from "../data";
+import { H, initial } from "../data";
 import "./iris.css";
 type Props = {
   g: Pilot;
@@ -73,6 +73,23 @@ export function Home({ g, tr, open, start, language }: Props) {
             </button>
           ))}
         </div>
+        <button
+          data-tutorial-id="sandbox"
+          onClick={() => {
+            const game = initial(4, 0, Date.now(), 0);
+            game.tech = [0, 1, 2, 3, 4];
+            game.money = 1000000 * H;
+            game.paused = true;
+            game.cities[0].name = "Sandbox";
+            start(game);
+          }}
+        >
+          {tr(
+            "Découverte · Mars, recherches débloquées|Sandbox · Mars, research unlocked",
+          )}
+        </button>
+        <br />
+        <br />
         <button onClick={language}>FR / EN</button>　
         <small>
           AGPL-3.0-only　·　
@@ -95,7 +112,12 @@ export function Iris({
     [error, E] = useState(""),
     [t, T] = useState(10),
     [p, P] = useState(636),
-    [review, R] = useState(false);
+    [review, R] = useState(false),
+    [mass, M] = useState(1),
+    [watts, W] = useState(250),
+    [minutes, B] = useState(10),
+    [band, A] = useState(100),
+    [stop, End] = useState(18);
   const u = g.iris!,
     a = g.ind!,
     l = a.stores[0],
@@ -116,7 +138,7 @@ export function Iris({
     act(() => {
       E("");
       R(false);
-      if (!perform(g, id, choice, t, p))
+      if (!perform(g, id, choice, t, p, band, stop))
         E(
           id === "quiz"
             ? "10 kW × 2 h = ?"
@@ -187,6 +209,10 @@ export function Iris({
           )}
           {n === 3 && (
             <div className="irisEq">
+              <div className="reaction" aria-hidden="true">
+                <span>🔴⚫🔴　🔴⚫🔴</span>
+                <span>⚫🔴　⚫🔴　🔴🔴</span>
+              </div>
               CO₂ {(exterior(g.sky!).fraction.co2 * 100).toFixed(1)}%　·　2 CO₂
               → 2 CO + O₂
               <br />
@@ -204,6 +230,80 @@ export function Iris({
               {tr("Marchandise|Goods")} {offer.price} ₡ · {tr("Fret|Freight")}{" "}
               {offer.freight} ₡ · {offer.hours} h
             </div>
+          )}
+          {id === "auto" && (
+            <label>
+              {tr("Écart de redémarrage|Restart gap")} {band} kg
+              <input
+                aria-label="Δ kg"
+                type="range"
+                min={10}
+                max={500}
+                step={10}
+                value={band}
+                onChange={(e) => A(+e.target.value)}
+              />
+            </label>
+          )}
+          {id === "absence" && (
+            <label>
+              {tr("Pause réelle sur copie|Wall pause on copy")}{" "}
+              <select value={stop} onChange={(e) => End(+e.target.value)}>
+                {[15, 16, 17, 18, 19, 20].map((v) => (
+                  <option key={v} value={v}>
+                    {v} h
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {id === "phase" && (
+            <details>
+              <summary>
+                {tr("Chauffer la glace à 0 °C|Heat ice at 0 °C")}
+              </summary>
+              <p>
+                {tr(
+                  "Fusion idéale à 1 atm sans pertes|Ideal melting at 1 atm without losses",
+                )}
+              </p>
+              <label>
+                {mass} kg
+                <input
+                  type="range"
+                  min={1}
+                  max={10}
+                  value={mass}
+                  onChange={(e) => M(+e.target.value)}
+                />
+              </label>
+              <label>
+                {watts} W
+                <input
+                  type="range"
+                  min={50}
+                  max={2000}
+                  value={watts}
+                  onChange={(e) => W(+e.target.value)}
+                />
+              </label>
+              <label>
+                {minutes} min
+                <input
+                  type="range"
+                  min={1}
+                  max={60}
+                  value={minutes}
+                  onChange={(e) => B(+e.target.value)}
+                />
+              </label>
+              <progress
+                value={Math.min(1, (watts * minutes * 60) / (334000 * mass))}
+                max={1}
+              />
+              {Math.min(mass, (watts * minutes * 60) / 334000).toFixed(2)} kg /{" "}
+              {mass} kg
+            </details>
           )}
           {id === "phase" && (
             <div className="phaseLab">

@@ -151,7 +151,7 @@ export const steps: [number, string, string, string][] = [
   [
     7,
     "auto",
-    "Automatisez la mine autour du stock actuel avec 100 kg d’écart entre arrêt et reprise.|Automate the mine around current stock with a 100 kg restart gap.",
+    "Automatisez la mine autour du stock actuel avec un écart entre arrêt et reprise.|Automate the mine around current stock with a restart gap.",
     "Activer les seuils|Set thresholds",
   ],
   [
@@ -163,7 +163,7 @@ export const steps: [number, string, string, string][] = [
   [
     7,
     "absence",
-    "Sur une copie à vitesse réelle, programmez 18 h depuis 14 h puis revenez trois jours plus tard.|On a copy at real speed, set 18:00 from 14:00 and return three days later.",
+    "Sur une copie à vitesse réelle, programmez une pause depuis 14 h puis revenez trois jours plus tard.|On a copy at real speed, set a deadline from 14:00 and return three days later.",
     "Simuler l’absence|Simulate absence",
   ],
   [
@@ -247,7 +247,15 @@ export const builds = [
   "sabatier",
   "dome",
 ];
-export function perform(g: Pilot, id: string, choice = 0, t = -10, p = 636) {
+export function perform(
+  g: Pilot,
+  id: string,
+  choice = 0,
+  t = -10,
+  p = 636,
+  band = 100,
+  stop = 18,
+) {
   const u = g.iris!,
     current = steps[u.step];
   if (!current || current[1] !== id) return false;
@@ -353,8 +361,8 @@ export function perform(g: Pilot, id: string, choice = 0, t = -10, p = 636) {
         Object.assign(find("water"), {
           auto: true,
           key: metricKeys.indexOf("kg.water"),
-          low: Math.max(0, stock.water / 1000 - 100),
-          high: Math.max(100, stock.water / 1000),
+          low: Math.max(0, stock.water / 1000 - band),
+          high: Math.max(band, stock.water / 1000),
         });
         settle(g);
         msg = find("water").low + " ↔ " + find("water").high + " kg";
@@ -370,12 +378,12 @@ export function perform(g: Pilot, id: string, choice = 0, t = -10, p = 636) {
       case "absence": {
         const h = structuredClone(g);
         h.wall = 14 * H;
-        h.deadline = 18 * H;
+        h.deadline = stop * H;
         h.speed = 1;
         h.paused = false;
         sync(h, 86 * H);
-        if (h.t !== g.t + 4 * H || !h.paused) return false;
-        msg = "14:00 → 18:00 · +4 h / 72 h";
+        if (h.t !== g.t + (stop - 14) * H || !h.paused) return false;
+        msg = "14:00 → " + stop + ":00 · +" + (stop - 14) + " h / 72 h";
         break;
       }
       case "phase":

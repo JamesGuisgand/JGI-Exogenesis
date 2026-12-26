@@ -5,10 +5,10 @@ import { warehouse, move } from "./ledger.ts";
 import { ensure, indoor, room } from "./atmosphere.ts";
 export const titles = [
   "",
-  "La montée des eaux",
-  "Le premier lac",
-  "La longue nuit",
-  "L’océan boréal",
+  "La montée des eaux|Rising seas",
+  "Le premier lac|First lake",
+  "La longue nuit|The long night",
+  "L’océan boréal|Northern ocean",
 ];
 export function mission(id: number, d = 0, mode = 1, wall = Date.now()) {
   const g = initial([4, 6, 4, 5, 4][id], d, wall, mode),

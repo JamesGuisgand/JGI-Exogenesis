@@ -21,3 +21,4 @@ Climat • couplage industriel et scénarios. Hypothèses de jeu dans SCIENCE.md
 0.4.0-alpha.1 • Grille, couches du globe, bilan multigaz, eau, missions, chantiers orbitaux et laboratoire. Voir docs/Guide-V0.4.md.
 ## 0.4.1-alpha.1 · non publiée
 Premier contact, dix missions sur Mars et conseiller IRIS.
+V0.4.1 • relief réel agrégé, écoulement, projections cumulatives réduites, modes de lecture et contrôles sur douze profils. Voir CALIBRATION.md et PERFORMANCE.md.

@@ -900,7 +900,7 @@ function App() {
               </button>
             </div>
             {tab === 13 && g.climate && (
-              <ClimatePanel g={g} act={act} city={city} />
+              <ClimatePanel tr={tr} g={g} act={act} city={city} />
             )}
             {tab === 12 && g.sky && (
               <Atlas
@@ -1400,9 +1400,10 @@ function App() {
                           switchTo(nextSlot(), mission(i + 1, diff, mode))
                         }
                       >
-                        {["Terre", "Mars", "Lune", "Mars"][i]} · {t}
+                        {tr(["Terre|Earth", "Mars", "Lune|Moon", "Mars"][i])} ·{" "}
+                        {tr(t)}
                       </button>
-                      <p>{steps[i + 1]}</p>
+                      <p>{tr(steps[i + 1])}</p>
                     </div>
                   ))}
                 </article>

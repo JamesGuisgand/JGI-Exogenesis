@@ -35,3 +35,4 @@ Enregistrer les modifications disponibles sur la branche de développement lorsq
 - Pour les vues et les livraisons, servir `dist/` sur le port 8144 et exécuter `node tests/web.mjs` avec `CHROMIUM` pointant sur le navigateur. Vérifier la PWA hors réseau, la suite moteur complète et la reconstruction depuis les sources, y compris depuis `history.bundle` lorsque fourni. Ne déclarer que les vérifications effectivement réalisées.
 V0.4 en préparation • Contrôler les bilans par ville et les réservoirs planétaires séparément.
 V0.4 • Tester également les 72 cellules, les quatre missions et les projections isolées. Exécuter node tests/bench4.mjs pour toute modification de performances.
+0.4.1 • Rejouer tests/iris.mjs, tests/profiles.mjs et tests/calibrate.mjs. Ne pas modifier les grilles générées sans scripts/relief.py et les contrôles de provenance.

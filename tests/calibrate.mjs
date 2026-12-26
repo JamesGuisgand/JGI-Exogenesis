@@ -1,3 +1,4 @@
+import assert from "node:assert/strict"
 import { initial, H } from "../src/data.ts";
 import { mean, climateDay } from "../src/climate.ts";
 import { surface } from "../src/atmosphere.ts";
@@ -19,5 +20,6 @@ for (const b of [0, 1, 2]) {
       hi = Math.max(hi, r.temp);
     }
   }
+  if(b===0)assert(Math.abs(temp-210)<10);if(b===2){assert(Math.abs(temp-288)<5);assert(Math.abs(sun/340-1)<.02)}if(b===1)assert(hi>350&&lo<120)
   console.log(["Mars", "Moon", "Earth"][b], { temp, sun, lo, hi });
 }

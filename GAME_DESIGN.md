@@ -22,3 +22,4 @@ Les objectifs de population, pression, restauration et nombre de colonies doiven
 
 ## Équilibrage
 Les essais par scénario prouvent l’existence d’au moins un chemin de victoire par profil. Ils ne mesurent ni la variété des stratégies ni la durée moyenne des sessions. Les valeurs sont à calibrer avec des parties humaines. Les taxes, aides, ventes et coûts sont des hypothèses et n’ont aucun équivalent monétaire.
+IRIS • La campagne consiste en commandes guidées, choix de crise et expériences. Le temps est arrêté entre actions. Utiliser TUTORIAL.md et conserver les solutions alternatives sans monétisation.
