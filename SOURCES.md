@@ -54,3 +54,8 @@ Les sources ci-dessous priment pour les calculs des trois campagnes industrielle
 
 Pour MOXIE, les procédés de production et le bilan du CO₂ martien, voir les entrées NASA, Jakosky et Edwards et les DOI de la section industrielle ci-dessus. Les débits de production par occupant, le coefficient de captage et les poches accessibles sont des paramètres de jeu. Aucun de ces réglages ne constitue une mesure de terrain.
 NASA, [OCHMO TB-004](https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-004-carbon-dioxide.pdf), retrait du CO₂ en cabine. Consultation du 19 décembre 2026. Aucune capacité transposée.
+
+## Climat • références consultées
+- [NASA CERES, bilan terrestre](https://ceres.larc.nasa.gov/images/Earth_Energy_Budget_Diagram_Litho_Handout.pdf), [NASA, flux martien](https://ntrs.nasa.gov/api/citations/19920024655/downloads/19920024655.pdf), [NASA, Lune](https://science.nasa.gov/moon/weather-on-the-moon/). Repères énergétiques et alternance thermique.
+- [Murphy et Koop 2005](https://doi.org/10.1256/qj.04.94), saturation de la glace, équation 7. [NASA, CO₂ martien](https://science.nasa.gov/photojournal/frozen-frozen-co2/). [GIEC AR6 chapitre 7](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter_07_Supplementary_Material.pdf), limites des forçages terrestres. Les coefficients du jeu ne sont pas des mesures.
+- Relief étudié sans redistribution de rasters [MOLA](https://science.nasa.gov/photojournal/mars-topography/), [LOLA](https://ntrs.nasa.gov/api/citations/20210020297/downloads/exit_presentation.pdf), [ETOPO](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/docs/1.2%20ETOPO%202022%20User%20Guide.pdf).

@@ -10,7 +10,7 @@ const before = totalMass(g.sky.world);
 for (let i = 1; i <= 200; i++) {
   run(g, H * 24 * 365);
   assert.equal(
-    totalMass(g.sky.world) + totalMass(g.sky.lost) + BigInt(g.ind.captured.co2),
+    totalMass(g.sky.world) + totalMass(g.sky.lost) - BigInt(g.climate.net) + BigInt(g.ind.captured.co2),
     before,
   );
   assert.deepEqual(restore(encode(g)), g);

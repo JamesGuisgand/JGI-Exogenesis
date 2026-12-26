@@ -1,3 +1,4 @@
+import { climateDay,region } from "./climate.ts";
 import { airOffset } from "./data.ts";
 import { airValues, indoor, ensure, refresh } from "./atmosphere.ts";
 import { lifeHour } from "./life.ts";
@@ -25,7 +26,7 @@ export const values = (g: Game) => [
   +g.logs.some(([t, m]) => t === g.t && m.startsWith("⚗")),
   +!!g.event,
   g.ind ? indoor(ensure(g).rooms[0]).partial.o2 : oxygen(g.p / H),
-  regional(g),
+  g.climate?region(g).temp-273.15:regional(g),
   ...(g.ind ? telemetry(g) : []),
   ...(g.sky ? airValues(g) : []),
 ];
@@ -200,6 +201,7 @@ export function run(g: Game, ms: number) {
     g.t += dt;
     if (g.ind) deliver(g);
     const result = g.ind && g.t % H === 0 ? processHour(g) : null;
+    if(g.climate&&g.t%(24*H)===0)climateDay(g);
     complete(g);
     if (g.t % H === 0) {
       const now = flux(g);

@@ -157,9 +157,9 @@ test("external import remains separate until injection", () => {
   g.sites[4].on = false;
   buy(g, 0, 2, "ar", 10000);
   run(g, 144 * H);
-  assert.equal(exterior(g.sky).delta, 0n);
+  assert.equal(exterior(g.sky).delta - BigInt(g.climate.net), 0n);
   routeGas(g, 0, "ar", 10000, false);
-  assert.equal(exterior(g.sky).delta, 10000n);
+  assert.equal(exterior(g.sky).delta - BigInt(g.climate.net), 10000n);
 });
 test("migration counts injection once and retains scenario date", () => {
   const old = JSON.parse(readFileSync("demos/Mars-MOXIE.json", "utf8"));

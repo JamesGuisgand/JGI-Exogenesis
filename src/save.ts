@@ -1,3 +1,4 @@
+import { seed } from "./climate.ts";
 import {
   gas,
   migrateSky,
@@ -71,7 +72,7 @@ export function restore(raw: string): Game {
         if (!legacy[j.id]) throw Error("Legacy job");
         j.id = keys.indexOf(legacy[j.id]);
       }
-  } else if (g.v === 2 || g.v === 3) {
+  } else if (g.v === 2 || g.v === 3 || g.v === 4) {
     if (g.campaign) g.w = campaigns.indexOf(g.campaign);
     if (g.research) g.tech = g.research.map((k: string) => projects.indexOf(k));
     delete g.campaign;
@@ -106,6 +107,8 @@ export function restore(raw: string): Game {
         }
     }
   }
+  if(g.v===3&&g.ind){g.v=4;g.climate=seed(g.w-4)} else if(!g.ind)g.climate=null;
+  if(g.ind&& (g.climate?.regions?.length!==72 || g.climate.regions.some((r:any,i:number)=>r.id!==i||!Number.isFinite(r.temp)||!(r.area>0)||["ground","water","float","ice","frost"].some(k=>!/^\d+$/.test(r[k]))))) throw Error("Climate");
   if (g.metricOrder) {
     for (const s of [...g.sites, ...g.rules]) {
       s.key = metricKeys.indexOf(s.metric);
@@ -144,7 +147,7 @@ export function restore(raw: string): Game {
   const a = initial();
   shape(g, a);
   if (
-    g.v !== (g.ind ? 3 : 2) ||
+    g.v !== (g.ind ? 4 : 2) ||
     !idx(g.w, worlds.length) ||
     !idx(g.d, profiles.length) ||
     ![1, 60, 600, 3600].includes(g.speed) ||
@@ -380,7 +383,7 @@ export function write(key: string, g: Game, storage = localStorage) {
       old = restore(prev);
     } catch {}
     if (!old) throw Error("Preserve unreadable original");
-    if (JSON.parse(prev).v < 3 && !storage.getItem(key + ".original"))
+    if (JSON.parse(prev).v < 4 && !storage.getItem(key + ".original"))
       storage.setItem(key + ".original", prev);
     storage.setItem(key + ".bak", prev);
   }
