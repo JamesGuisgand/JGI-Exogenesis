@@ -51,6 +51,18 @@ import { buildings } from "./buildings.ts";
 import { tech } from "./tech.ts";
 export function restore(raw: string): Game {
   const g = JSON.parse(raw);
+  if (
+    g.iris !== undefined &&
+    (!g.iris ||
+      !Number.isInteger(g.iris.step) ||
+      g.iris.step < 0 ||
+      g.iris.step > 27 ||
+      typeof g.iris.checkpoint !== "string" ||
+      !Array.isArray(g.iris.skipped) ||
+      typeof g.iris.note !== "string" ||
+      typeof g.iris.path !== "string")
+  )
+    throw Error("IRIS");
   if (g.v === 0) {
     g.v = 1;
     g.rules = [];

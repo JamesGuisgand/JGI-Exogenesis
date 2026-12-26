@@ -52,3 +52,4 @@ Base develop 40a9447 vérifiée par API et identité des 157 blobs, transport Gi
 
 ## 26 décembre 2026 • V0.4.1 en cours
 feature/v0.4.1-climate-stabilization depuis develop 4041a6c, arbre local cf62aced vérifié. Référence 98/98, build OK, 500 sites sur 720 h en 1998 ms. Git direct échoue sur TLS, accès authentifié via API. Prochaine étape, tutoriel sur une sauvegarde séparée. Limites observées dans forecast (décennie isolée), relief procédural et maillage fixe.
+Étape 2a • IRIS, 27 étapes en dix chapitres. Deux solutions de crise validées avec sauvegarde après chaque étape. Audit Chromium hors ligne et 200 ans OK. Suite, interface de guidage et essais tactiles.
