@@ -107,8 +107,24 @@ export function restore(raw: string): Game {
         }
     }
   }
-  if(g.v===3&&g.ind){g.v=4;g.climate=seed(g.w-4)} else if(!g.ind)g.climate=null;
-  if(g.ind&& (g.climate?.regions?.length!==72 || g.climate.regions.some((r:any,i:number)=>r.id!==i||!Number.isFinite(r.temp)||!(r.area>0)||["ground","water","float","ice","frost"].some(k=>!/^\d+$/.test(r[k]))))) throw Error("Climate");
+  if (g.v === 3 && g.ind) {
+    g.v = 4;
+    g.climate = seed(g.w - 4);
+  } else if (!g.ind) g.climate = null;
+  if (
+    g.ind &&
+    (g.climate?.regions?.length !== 72 ||
+      g.climate.regions.some(
+        (r: any, i: number) =>
+          r.id !== i ||
+          !Number.isFinite(r.temp) ||
+          !(r.area > 0) ||
+          ["ground", "water", "float", "ice", "frost"].some(
+            (k) => !/^\d+$/.test(r[k]),
+          ),
+      ))
+  )
+    throw Error("Climate");
   if (g.metricOrder) {
     for (const s of [...g.sites, ...g.rules]) {
       s.key = metricKeys.indexOf(s.metric);
@@ -249,9 +265,13 @@ export function restore(raw: string): Game {
         if (typeof obj[k] !== "string" || !/^\d{1,55}$/.test(obj[k]))
           throw Error("Exact mass");
     for (const c of sky.rooms) {
-      c.clean ??= 0;c.drinking ??= 0;c.waste ??= 0;c.dry ??= false;
+      c.clean ??= 0;
+      c.drinking ??= 0;
+      c.waste ??= 0;
+      c.dry ??= false;
       shape(c, room());
-      if([c.clean,c.drinking,c.waste].some(x=>!n(x)||x<0))throw Error("Water");
+      if ([c.clean, c.drinking, c.waste].some((x) => !n(x) || x < 0))
+        throw Error("Water");
       if (
         c.temp <= 0 ||
         c.volume <= 0 ||

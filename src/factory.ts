@@ -1,3 +1,5 @@
+import { disabled } from "./missions.ts";
+import { region } from "./climate.ts";
 import { collectable, ensure, external, fits, indoor } from "./atmosphere.ts";
 import { pumps, pump, deliverProduct, canRoute } from "./life.ts";
 import { type Game, H, profiles } from "./data.ts";
@@ -35,7 +37,8 @@ export function grid(g: Game) {
   const generation = Math.max(
     0,
     g.sites.reduce(
-      (v, s) => v + (s.on ? s.level * Math.max(0, b[s.id][3]) : 0),
+      (v, s) =>
+        v + (s.on && !disabled(g, s) ? s.level * Math.max(0, b[s.id][3]) : 0),
       0,
     ) - (g.event ? 50 : 0),
   );
@@ -97,7 +100,6 @@ export function processHour(g: Game) {
     );
   let remaining = available,
     green = 0,
-
     hab = 0;
   a.blocked = 0;
   for (const s of a.stores) for (const k of ids) s.in[k] = s.out[k] = 0;
@@ -118,6 +120,10 @@ export function processHour(g: Game) {
       s.status = "OFF";
       continue;
     }
+    if (disabled(g, s)) {
+      fail("☾ / ≋");
+      continue;
+    }
     if (!a.duty[idx]) {
       s.status = "…";
       continue;
@@ -127,7 +133,22 @@ export function processHour(g: Game) {
       fail("kW");
       continue;
     }
-    if (pumps[s.kind]) {
+    if (s.kind === "well") {
+      const r = region(g, s.city),
+        n = Math.min(
+          20000 * s.level,
+          Number(r.ground),
+          capacity(g, s.city, "water") - l.stock.water,
+        );
+      if (n <= 0) {
+        fail("Δ 0");
+        continue;
+      }
+      r.ground = String(BigInt(r.ground) - BigInt(n));
+      move(g, l, "water", n, "ground", "stock");
+      l.in.water += n;
+      s.actual = n;
+    } else if (pumps[s.kind]) {
       const q = pump(g, s);
       if (!q) {
         fail("Δ 0");
@@ -215,10 +236,10 @@ export function processHour(g: Game) {
       }
       move(g, l, "water", -q, l.id, "Serre");
       l.out.water += q;
-      a.consumed.water += q;ensure(g).rooms[s.city].waste+=q;
+      a.consumed.water += q;
+      ensure(g).rooms[s.city].waste += q;
       green += s.level;
-    }
-    else if (s.kind === "hab" || s.kind === "bunker")
+    } else if (s.kind === "hab" || s.kind === "bunker")
       hab += b[s.id][6] * s.level;
     remaining -= power;
     s.draw = power;

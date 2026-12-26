@@ -1,3 +1,5 @@
+import { region, level } from "./climate.ts";
+import { risk } from "./missions.ts";
 import type { Game } from "./data.ts";
 import type { Mix } from "./chemistry.ts";
 export const R = 8.314462618;
@@ -82,7 +84,10 @@ export function room(earth = false, filled = true) {
     reserve: filled ? 1500000 : 0,
     food: filled ? 1000000 : 0,
     scrubbed: 0,
-    clean: 0, drinking: 0, waste: 0, dry: false,
+    clean: 0,
+    drinking: 0,
+    waste: 0,
+    dry: false,
     recovered: empty(),
     support: 0,
     stress: 0,
@@ -337,6 +342,13 @@ export const airKeys = [
   ...gas.map((k) => "room.ppm." + k),
   "world.deltaKg",
   "room.stress",
+  "climate.temp",
+  "climate.level",
+  "climate.risk",
+  "climate.done",
+  "climate.water",
+  "climate.co2",
+  "battery.kwh",
 ];
 export const airNames = [
   "Extérieur · Pa|Outside · Pa",
@@ -350,6 +362,13 @@ export const airNames = [
   ...gas.map((k) => "Hab. " + formula[k] + " · ppm"),
   "Δ Ω · kg",
   "Incident habitat · h",
+  "Région °C",
+  "Niveau m",
+  "Submersion m",
+  "Projet 0/1",
+  "Aquifère kg",
+  "CO₂ kg",
+  "Batterie kWh",
 ];
 export function airValues(g: Game, i = 0) {
   const a = ensure(g),
@@ -368,5 +387,19 @@ export function airValues(g: Game, i = 0) {
     ...gas.map((k) => v.fraction[k] * 1e6),
     kg(e.delta),
     c.stress,
+    ...(g.climate
+      ? [
+          region(g, i).temp - 273.15,
+          level(region(g, i)),
+          risk(g, i),
+          +(
+            g.climate.project.target > 0 &&
+            g.climate.project.built === g.climate.project.target
+          ),
+          Number(region(g, i).ground) / 1000,
+          Number(a.world.co2) / 1000,
+          g.ind!.stores[0].battery / 1000,
+        ]
+      : []),
   ];
 }

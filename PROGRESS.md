@@ -43,3 +43,5 @@ Pour reconstruire depuis Git avec Node.js 24, exécuter `npm ci`, `npm test` pui
 ## 13 • 19 décembre 2026 · feature/v0.4-climate-genesis
 Base develop 40a9447 vérifiée par API et identité des 157 blobs, transport Git direct bloqué par TLS. 80 tests, build, Chromium bureau et tactile hors ligne OK. 200 années en 63,889 s sur le serveur. Correction des prélèvements mutualisés, des rejets et du filtre infini dans life, factory, atmosphere et save. Tests pilot sur la pause horaire et l'isolation. Prochaine étape, maillage et bilan radiatif. Support clinique et puissance restent simplifiés.
 Étapes 2–5 • climate.ts, engine, save et tests. Maillage, énergie, eau, migration v4. Flux naturels isolés des injections dans les contrôles V0.3. Suite industrialisation.
+
+Étapes 6–7 et 10 • missions, buildings, factory, atmosphere et engine. Digue, dôme et pompe associés au réseau existant. Tests des quatre victoires et du risque côtier. Suite interface et laboratoire.

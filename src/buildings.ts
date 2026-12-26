@@ -316,6 +316,9 @@ const more: [string, string, number, number, number, string][] = [
     -1,
     "≤ 3 kg/h · O₂",
   ],
+  ["levee","Digue|Levee",1200,0,-1,"+3 m · passive"],
+  ["dome","Dôme thermique|Thermal dome",2500,-25,-1,"10 kg/h → lac · 500 kg · 25 kW"],
+  ["well","Pompe aquifère|Aquifer pump",1550,-12,-1,"≤ 20 kg/h · H₂O"],
 ];
 export const keys = [...originalKeys, ...more.map((x) => x[0])];
 export const buildings: ReadonlyArray<

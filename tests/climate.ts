@@ -74,3 +74,24 @@ test("migration et découpage", () => {
   for (let i = 0; i < 48; i++) run(h, H);
   assert.deepEqual(h.climate, g.climate);
 });
+import { mission } from "../src/missions.ts";
+import { order } from "../src/engine.ts";
+import { keys } from "../src/buildings.ts";
+for (const n of [1, 2, 3, 4])
+  test("victoire climatique " + n, () => {
+    const g = mission(n);
+    if (n === 1) {
+      order(g, keys.indexOf("levee"));
+      order(g, keys.indexOf("levee"), 1);
+    } else if (n === 3) g.sites.at(-1)!.on = true;
+    else order(g, keys.indexOf("dome"));
+    g.climate!.study = n === 4;
+    run(g, H * [0, 96, 60, 336, 170][n]);
+    assert(g.won);
+    assert.deepEqual(restore(encode(g)), g);
+  });
+test("franchissement de surcote et arrêt des ateliers", () => {
+  const g = mission(1);
+  run(g, 48 * H);
+  assert(g.sites.every((s) => s.status !== "OK"));
+});
