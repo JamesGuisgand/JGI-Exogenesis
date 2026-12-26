@@ -1,3 +1,4 @@
+import { downhill, heights } from "./drainage";
 import React, { useState, useEffect, useRef } from "react";
 import { type Game } from "./data";
 import { mean, level, seed, region } from "./climate";
@@ -89,7 +90,11 @@ export function ClimatePanel({
         ))}
       </div>
       <p>
-        Température en K · nord en haut · relief illustratif · 24 h par bilan
+        Température en K · nord en haut ·{" "}
+        {r.alt === heights[g.w - 4][r.id]
+          ? ["MOLA", "LOLA", "ETOPO"][g.w - 4]
+          : "relief V0.4"}{" "}
+        · 24 h par bilan
       </p>
       <button onClick={() => V(-2)}>Initial</button>{" "}
       <button onClick={() => V(-1)}>Actuel</button>{" "}
@@ -123,8 +128,9 @@ export function ClimatePanel({
           {c.history.length === 0
             ? "Bilan solaire disponible après 24 h. "
             : ""}{" "}
-          Soleil {fmt(r.sun)} W/m² · α {fmt(r.alpha)} · bilan {fmt(r.flux)} W/m²
-          · chaleur latente {fmt(r.latent / 1e6)} MJ/m²
+          Drainage → R{downhill(c.regions, r, level)} · Soleil {fmt(r.sun)} W/m²
+          · α {fmt(r.alpha)} · bilan {fmt(r.flux)} W/m² · chaleur latente{" "}
+          {fmt(r.latent / 1e6)} MJ/m²
         </p>
         <p>
           {r.sea ? "Mer" : "Bassin"} {fmt(level(r))} m · humidité{" "}

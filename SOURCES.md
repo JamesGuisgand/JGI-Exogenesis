@@ -59,3 +59,12 @@ NASA, [OCHMO TB-004](https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-00
 - [NASA CERES, bilan terrestre](https://ceres.larc.nasa.gov/images/Earth_Energy_Budget_Diagram_Litho_Handout.pdf), [NASA, flux martien](https://ntrs.nasa.gov/api/citations/19920024655/downloads/19920024655.pdf), [NASA, Lune](https://science.nasa.gov/moon/weather-on-the-moon/). Repères énergétiques et alternance thermique.
 - [Murphy et Koop 2005](https://doi.org/10.1256/qj.04.94), saturation de la glace, équation 7. [NASA, CO₂ martien](https://science.nasa.gov/photojournal/frozen-frozen-co2/). [GIEC AR6 chapitre 7](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter_07_Supplementary_Material.pdf), limites des forçages terrestres. Les coefficients du jeu ne sont pas des mesures.
 - Relief étudié sans redistribution de rasters [MOLA](https://science.nasa.gov/photojournal/mars-topography/), [LOLA](https://ntrs.nasa.gov/api/citations/20210020297/downloads/exit_presentation.pdf), [ETOPO](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/docs/1.2%20ETOPO%202022%20User%20Guide.pdf).
+
+## 0.4.1 • données de relief et calibration
+
+Fichiers primaires dans scripts/dem-urls.txt, empreintes dans scripts/dem-sha256.txt. Consultés le 26 décembre 2026.
+- [PDS MGS MEGDR](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), MOLA MEGT90N000CB, altitude relative à l’aréoïde en mètres, entiers signés big endian, 4 pixels/degré.
+- [LRO LOLA](https://pds-geosciences.wustl.edu/workshops/LRO_DataUsersWorkshop/2014/LOLA.pdf), LDEM_4, little endian, 0,5 m par unité au-dessus de la sphère de rayon 1 737 400 m.
+- [NOAA NCEI ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), surface à 60 secondes d’arc, hauteurs en mètres. [Manuel](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/docs/1.2%20ETOPO%202022%20User%20Guide.pdf).
+- [Barnes et al., 2014](https://richard.science/sci/2014_barnes_depressions_published.pdf), Priority-Flood. Les dépressions n’ont pas été comblées dans ce jeu.
+- [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html), [NASA LRO, guide éducatif](https://science.nasa.gov/wp-content/uploads/2024/01/lro-educator-resource-kit.pdf), [NASA CERES](https://ceres.larc.nasa.gov/images/Earth_Energy_Budget_Diagram_Litho_Handout.pdf).

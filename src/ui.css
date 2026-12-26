@@ -1125,3 +1125,4 @@ input[type="range"] {
 .climate button{margin:2px}
 .chart4{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
 .modal .chart4 button{min-width:0;padding:0;justify-content:center;height:32px;font-size:clamp(9px,2.4vw,12px);color:white;margin:0;border:0;border-radius:3px}
+.keyMap{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font-size:11px;background:#071421df;border-bottom:3px solid;border-image:linear-gradient(90deg,#1e58e4,#8ce997,#fa583f) 1;padding:5px 9px;border-radius:4px;pointer-events:none}

@@ -38,7 +38,10 @@ export function grid(g: Game) {
     0,
     g.sites.reduce(
       (v, s) =>
-        v + (s.on && !disabled(g, s) ? s.level * Math.max(0, b[s.id][3]) : 0),
+        v +
+        (s.on && b[s.id][3] > 0 && !disabled(g, s)
+          ? s.level * Math.max(0, b[s.id][3])
+          : 0),
       0,
     ) - (g.event ? 50 : 0),
   );

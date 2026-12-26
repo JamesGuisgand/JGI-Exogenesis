@@ -1,3 +1,4 @@
+import { heights, drain } from "./drainage.ts";
 import type { Game } from "./data.ts";
 import { surface, exterior, external } from "./atmosphere.ts";
 const pi = Math.PI,
@@ -14,14 +15,8 @@ export function seed(body: number) {
         (surface(body) / 24) *
         (Math.sin(lat + pi / 12) - Math.sin(lat - pi / 12));
     const pole = Math.abs(lat) > 1.2,
-      sea = body === 2 && id % 4 !== 0,
-      alt = sea
-        ? -3500
-        : Math.floor(
-            1000 * Math.sin(5 * lon + lat) +
-              1200 -
-              (body === 0 ? 2500 * Math.sin(lat) : 0),
-          );
+      alt = heights[body][id],
+      sea = body === 2 && alt < 0;
     const mass = (depth: number) =>
       String(BigInt(Math.round(depth * area * 1e6)));
     return {
@@ -38,7 +33,7 @@ export function seed(body: number) {
       flux: 0,
       latent: 0,
       ice: mass(pole && !sea ? (body === 1 ? 0.001 : 25) : 0),
-      water: mass(sea ? 3500 : 0),
+      water: mass(sea ? -alt : 0),
       float: "0",
       ground: mass(body === 2 ? 1 : 0),
       frost: "0",
@@ -134,6 +129,9 @@ export function climateDay(g: Game) {
   const avg = mean(g),
     project = c.project;
   c.dust = b === 0 ? (g.event ? 0.35 : c.dust * 0.93) : 0;
+  const heatWaste = new Float64Array(72);
+  for (const s of g.sites)
+    if (s.draw) heatWaste[region(g, s.city).id] += s.draw * 1000;
   const balances = { water: 0n, co2: 0n };
   for (const r of c.regions) {
     const { lat, lon, area } = r,
@@ -157,11 +155,7 @@ export function climateDay(g: Game) {
         ? (project.sign * project.built * 1e6 * 0.75 * r.sun) / area
         : 0;
     const C = r.sea ? 1.8e8 : b === 1 ? 1.6e6 : b === 2 ? 3e7 : 5e6;
-    const waste =
-      g.sites.reduce(
-        (v, s) => v + (s.draw && region(g, s.city) === r ? s.draw * 1000 : 0),
-        0,
-      ) / area;
+    const waste = heatWaste[r.id] / area;
     r.flux =
       r.sun * (1 - r.alpha) +
       art +
@@ -209,19 +203,35 @@ export function climateDay(g: Game) {
       external(a, g.t, k, balances[k], "Climate");
       c.net = String(BigInt(c.net) + balances[k]);
     }
+  drain(c.regions, level);
   const seas = c.regions.filter((r) => r.sea);
   if (seas.length) {
     const total = seas.reduce((s, r) => s + BigInt(r.water), 0n),
       area = seas.reduce((s, r) => s + r.area, 0);
+    // Solve the shared level using displaced volume, excluding dry shelves.
+    let wet = seas,
+      z = 0;
+    for (;;) {
+      z =
+        (Number(total) / 1e6 +
+          wet.reduce((s, r) => s + r.area * r.alt - Number(r.float) / 1e6, 0)) /
+        wet.reduce((s, r) => s + r.area, 0);
+      const next = wet.filter(
+        (r) => z > r.alt + Number(r.float) / 1e6 / r.area,
+      );
+      if (!next.length || next.length === wet.length) break;
+      wet = next;
+    }
     let left = total;
-    seas.forEach((r, i) => {
-      const n =
-        i === seas.length - 1
-          ? left
-          : BigInt(Math.floor((Number(total) * r.area) / area));
-      r.water = String(n);
-      left -= n;
-    });
+    for (const r of seas) {
+      const amount = BigInt(
+        Math.max(0, Math.floor((z - r.alt) * 1e6 * r.area - Number(r.float))),
+      );
+      const q = amount < left ? amount : left;
+      r.water = String(q);
+      left -= q;
+    }
+    wet[0].water = String(BigInt(wet[0].water) + left);
   }
   c.history.push([h, mean(g), level(region(g)), exterior(a).p]);
   if (c.history.length > 120) c.history.shift();

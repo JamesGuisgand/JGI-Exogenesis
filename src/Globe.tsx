@@ -1,3 +1,4 @@
+import { elevation } from "./elevations";
 import { cell, region, level } from "./climate";
 import { exterior, indoor } from "./atmosphere";
 import React, { useEffect, useRef, useState } from "react";
@@ -97,6 +98,8 @@ export default function Globe({
         );
         return {
           water: wet,
+          sea: r.sea,
+          surface: level(r),
           ice,
           active,
           humidity: r.humidity,
@@ -121,7 +124,15 @@ export default function Globe({
             4 *
             (Math.floor((u % 1) * m.width) +
               Math.min(m.height - 1, Math.floor(v * m.height)) * m.width);
-          const h = m.data[p],
+          const zDEM = g.climate
+            ? elevation[g.w - 4][Math.min(71, Math.floor(v * 72))][
+                Math.floor((u % 1) * 144)
+              ]
+            : 0;
+          const h =
+              mode === 1 && g.climate
+                ? Math.min(255, Math.max(0, 128 + zDEM / 58))
+                : m.data[p],
             light = sun.x * x + sun.y * y + sun.z * z;
           const f = 0.125 + 1.13 * Math.pow(Math.max(0, light + 0.09), 0.65),
             rim = (1 - z) ** 3 * (0.25 + Math.max(0, light));
@@ -159,7 +170,13 @@ export default function Globe({
                         0.07 * Math.cos(154 * u),
                     ) + (Math.abs(v - 0.5) < 0.33 ? 0.7 : 0),
                   ),
-                lake = w.id !== "earth" && data.water > noise ? 1 : 0;
+                lake = data.sea
+                  ? zDEM < data.surface
+                    ? 0.68
+                    : 0
+                  : data.water > 0 && zDEM < data.surface
+                    ? Math.min(0.85, data.water * 4)
+                    : 0;
               for (let l = 0; l < 3; l++) {
                 a[l] = a[l] * (1 - lake) + [23, 91, 157][l] * lake;
                 a[l] =
@@ -341,6 +358,26 @@ export default function Globe({
           ))}
         </select>
       </div>
+      {g.climate && mode !== 0 && (
+        <div className="keyMap">
+          {
+            [
+              "",
+              "MOLA / LOLA / ETOPO · −7,4…+7,4 km",
+              "0–255",
+              "100–330 K",
+              "0–10 kg/m²",
+              "0–2 m",
+              "0–1 m",
+              "0–1 200 W/m²",
+              "0–101,3 kPa",
+              "0–5 m",
+              "T + O₂ · 0/1",
+              "0–8 ⚙",
+            ][mode]
+          }
+        </div>
+      )}
       <div className="zoom">
         <button onClick={() => scale(zoom + 0.15)}>
           <Plus />
