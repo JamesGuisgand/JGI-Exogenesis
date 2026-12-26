@@ -172,7 +172,7 @@ export function run(g: Game, ms: number) {
         k = 2;
         x /= 0.21;
       }
-      if (k === 10 && g.w >= 2) {
+      if (k === 10 && g.w >= 2 && !g.climate) {
         k = 3;
         x = worlds[g.w].bio + (worlds[g.w].temp - x) / 0.04;
       }

@@ -1,3 +1,6 @@
+import { ClimatePanel, steps } from "./ClimatePanel";
+import { mission, titles } from "./missions";
+import { mean, level } from "./climate";
 import { pumps } from "./life";
 import { Atlas, Routing } from "./Atlas";
 import { airOffset } from "./data";
@@ -97,6 +100,7 @@ const nav = [
   "Rapport|Report",
   "Statistiques|Statistics",
   "Atmosphère|Atmosphere",
+  "Climat|Climate",
 ];
 const icons = [
   Globe2,
@@ -549,7 +553,7 @@ function App() {
           <Orbit />
           <div>
             EXOGENESIS
-            <small>JGI / ATMOSPHERIC GENESIS</small>
+            <small>JGI / CLIMATE GENESIS</small>
           </div>
         </button>
         <section>
@@ -614,6 +618,10 @@ function App() {
       <main>
         <Globe
           key={slot}
+          inspect={(i) => {
+            act(() => (g.climate!.focus = i));
+            open(13);
+          }}
           g={g}
           city={city}
           low={low}
@@ -638,6 +646,11 @@ function App() {
               <Activity />
               {tr("Environnement|Environment")}
             </h3>
+            {g.climate && (
+              <button className="wide weatherOpen" onClick={() => open(13)}>
+                ◈　{tr("Climat|Climate")} · {mean(g).toFixed(1)} K
+              </button>
+            )}
             {g.sky && (
               <button className="wide airOpen" onClick={() => atmosphere()}>
                 <Wind />
@@ -692,19 +705,32 @@ function App() {
             </h3>
             {goals(g).map(([a, b], i) => (
               <div key={i} className="goal">
-                {tr(names[i])}
+                {g.climate?.scenario
+                  ? [
+                      "Durée (h)",
+                      g.climate.scenario === 1
+                        ? "Digues"
+                        : g.climate.scenario === 3
+                          ? "O₂ kg"
+                          : "Lac kg",
+                      g.climate.scenario === 4 ? "Étude" : "Budget",
+                      "Stabilité (h)",
+                    ][i]
+                  : tr(names[i])}
                 <span>
                   {a >= b ? "✓ " : ""}
                   {fmt(Math.floor(a))} / {fmt(b)}
-                  {i === 1
-                    ? g.ind
-                      ? " kg"
-                      : " Pa"
-                    : i === 2
+                  {g.climate?.scenario
+                    ? ""
+                    : i === 1
                       ? g.ind
-                        ? " ₡"
-                        : " %"
-                      : ""}
+                        ? " kg"
+                        : " Pa"
+                      : i === 2
+                        ? g.ind
+                          ? " ₡"
+                          : " %"
+                        : ""}
                 </span>
                 <progress max={b} value={a} />
               </div>
@@ -817,6 +843,9 @@ function App() {
                 <X />
               </button>
             </div>
+            {tab === 13 && g.climate && (
+              <ClimatePanel g={g} act={act} city={city} />
+            )}
             {tab === 12 && g.sky && (
               <Atlas
                 g={g}
@@ -900,14 +929,33 @@ function App() {
                         g.cities.push({
                           id: "c" + g.cities.length,
                           name,
-                          lon: (g.cities.length * 1.03) % 6,
-                          lat: Math.sin(g.cities.length * 4) * 0.68,
+                          lon:
+                            g.climate?.regions[g.climate.focus].lon ??
+                            (g.cities.length * 1.03) % 6,
+                          lat:
+                            g.climate?.regions[g.climate.focus].lat ??
+                            Math.sin(g.cities.length * 4) * 0.68,
                         });
                         log(g, "⌂ " + name);
                       }
                     });
                   }}
                 >
+                  {g.climate && (
+                    <p>
+                      R{g.climate.focus} · altitude{" "}
+                      {g.climate.regions[g.climate.focus].alt} m · niveau{" "}
+                      {level(g.climate.regions[g.climate.focus]).toFixed(2)} m ·
+                      marge avant submersion{" "}
+                      {(
+                        (g.climate.regions[g.climate.focus].sea
+                          ? 2
+                          : g.climate.regions[g.climate.focus].alt + 30) -
+                        level(g.climate.regions[g.climate.focus])
+                      ).toFixed(2)}{" "}
+                      m
+                    </p>
+                  )}
                   <input
                     required
                     name="name"
@@ -1287,6 +1335,20 @@ function App() {
                   >
                     {tr("Démarrer|Start")}
                   </button>
+                  <h3>Climate Genesis · 2400</h3>
+                  {titles.slice(1).map((t, i) => (
+                    <div key={i}>
+                      <button
+                        className="wide"
+                        onClick={() =>
+                          switchTo(nextSlot(), mission(i + 1, diff, mode))
+                        }
+                      >
+                        {["Terre", "Mars", "Lune", "Mars"][i]} · {t}
+                      </button>
+                      <p>{steps[i + 1]}</p>
+                    </div>
+                  ))}
                 </article>
                 <button
                   onClick={() => {
@@ -1318,7 +1380,7 @@ function App() {
                       const raw = await file.text(),
                         loaded = restore(raw),
                         i = nextSlot();
-                      if (JSON.parse(raw).v < 3)
+                      if (JSON.parse(raw).v < 4)
                         localStorage.setItem(key(i) + ".original", raw);
                       switchTo(i, loaded);
                     } catch {
@@ -1433,7 +1495,7 @@ function App() {
                 <button className="wide" onClick={() => U(!kelvin)}>
                   °C / K　·　{kelvin ? "K" : "°C"}
                 </button>
-                <p>JGI Exogenesis · 0.3.0 α · AGPL-3.0</p>
+                <p>JGI Exogenesis · 0.4.0 α · AGPL-3.0</p>
                 <p>
                   {tr(
                     "Glissez pour tourner, pincez pour zoomer. Les colonies partagent leurs ressources. Une heure de jeu dure une minute à ×60. Ouvrez Archives pour changer de planète.|Drag to rotate and pinch to zoom. Colonies share resources. One game hour lasts one minute at ×60. Open Saves to change planets.",

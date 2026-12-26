@@ -238,6 +238,26 @@ export function restore(raw: string): Game {
   if (g.w >= 4 !== Boolean(g.ind)) throw Error("Scenario");
   if (g.ind) {
     const sky = g.sky;
+    const c = g.climate,
+      ref = seed(g.w - 4);
+    shape(c, ref);
+    shape(c.project, ref.project);
+    if (
+      !idx(c.focus, 72) ||
+      !idx(c.scenario, 5) ||
+      !idx(c.project.region, 72) ||
+      !idx(c.project.target, 100001) ||
+      !idx(c.project.built, c.project.target + 1) ||
+      Math.abs(c.project.sign) !== 1 ||
+      !c.pond.every((x: number) => idx(x, 500001)) ||
+      !/^[-]?\d+$/.test(c.net)
+    )
+      throw Error("Climate project");
+    c.regions.forEach((r: any, i: number) => {
+      shape(r, ref.regions[i]);
+      if (r.area !== ref.regions[i].area || r.temp < 0 || r.temp > 1000)
+        throw Error("Climate region");
+    });
     shape(sky, globalState(g.w - 4));
     shape(sky.plan, globalState(g.w - 4).plan);
     if (

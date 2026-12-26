@@ -6,3 +6,4 @@
 4. Quantifier les domaines physiques de rétention, les très petites pertes et le régime lunaire. Faire relire les fiches par procédé. Compléter le modèle thermique dans la branche V0.4 après validation.
 5. Mesurer les coûts de sauvegarde et de retour du worker à 500 installations. Comparer les temps d'exécution sur téléphone. Rendre les données manquantes de l'historique visibles comme telles.
 Valider les bilans hydriques, la résolution des régions et les limites lunaires.
+V0.4 • Ajouter bathymétrie réelle, ruissellement, transfert entre bassins, bilan des dômes, emprises orbitales, instrumentation des workers, traduction anglaise et fiches détaillées.

@@ -17,3 +17,4 @@ La validation suivante porte sur WebView, les filtres et le dimensionnement des 
 
 Ce document conserve la feuille de route de Atmospheric Genesis. Pour la suite du projet, suivre la branche develop du dépôt officiel.
 V0.4 • Régionaliser énergie et eau sur les trois mondes de 2400.
+V0.4.1 • Calibrer les cycles saisonniers, tester les seuils et scénarios dans les douze combinaisons, profiler sur Android. V0.5 • Végétation, démographie et rétroactions des écosystèmes.

@@ -45,3 +45,7 @@ Base develop 40a9447 vérifiée par API et identité des 157 blobs, transport Gi
 Étapes 2–5 • climate.ts, engine, save et tests. Maillage, énergie, eau, migration v4. Flux naturels isolés des injections dans les contrôles V0.3. Suite industrialisation.
 
 Étapes 6–7 et 10 • missions, buildings, factory, atmosphere et engine. Digue, dôme et pompe associés au réseau existant. Tests des quatre victoires et du risque côtier. Suite interface et laboratoire.
+
+## 26 décembre 2026 • Climate Genesis alpha
+
+Étapes 8–12. Globe, ClimatePanel, forecast et projection.worker, tests web et bench4, version 0.4.0-alpha.1. Versions 2400 migrées au schéma 4. 98 tests moteur et contrôle de 200 années martiennes. Le rechargement rapide du globe pouvait terminer le décodage après démontage, désormais protégé. Rapports dans docs. Android bloqué par le téléchargement Gradle. Reprendre par les essais sur appareil et la validation énergétique multi-saison, voir BUGS et TODO.

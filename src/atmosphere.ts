@@ -1,5 +1,5 @@
 import { region, level } from "./climate.ts";
-import { risk } from "./missions.ts";
+import { risk } from "./climate.ts";
 import type { Game } from "./data.ts";
 import type { Mix } from "./chemistry.ts";
 export const R = 8.314462618;

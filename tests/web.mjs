@@ -19,7 +19,7 @@ try {
     await p.goto(
       width === 390
         ? "http://127.0.0.1:8144/"
-        : "file://" + process.cwd() + "/Exogenesis-V0.3.html",
+        : "file://" + process.cwd() + "/Exogenesis-V0.4.html",
     );
     await p.waitForSelector("canvas");
     await p.waitForTimeout(600);
@@ -34,6 +34,16 @@ try {
     }
     const click = async (locator) =>
       width === 390 ? locator.tap() : locator.click();
+    await click(p.locator(".weatherOpen"));
+    await click(p.locator(".predict"));
+    await p.waitForSelector(".climate p b");
+    assert(
+      await p
+        .locator(".modal")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    );
+    await p.screenshot({ path: "/tmp/weather" + width + ".png" });
+    await click(p.locator(".title button"));
     await click(p.locator(".airOpen"));
     const atlas = p.locator(".atlas");
     assert.equal(await atlas.locator(".gastable button").count(), 8);
@@ -132,6 +142,16 @@ try {
         (slot) => localStorage.getItem("exo.slot") === slot,
         String(i + 2),
       );
+      await click(p.locator(".weatherOpen"));
+      await click(p.locator(".predict"));
+      await p.waitForSelector(".climate p b");
+      assert(
+        await p
+          .locator(".modal")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      );
+      await p.screenshot({ path: "/tmp/weather" + width + ".png" });
+      await click(p.locator(".title button"));
       await click(p.locator(".airOpen"));
       await click(p.locator(".atlas .segments button").nth(1));
       assert.equal(await p.locator(".gastable button").count(), 8);

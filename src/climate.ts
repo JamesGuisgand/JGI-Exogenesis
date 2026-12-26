@@ -226,3 +226,19 @@ export function climateDay(g: Game) {
   c.history.push([h, mean(g), level(region(g)), exterior(a).p]);
   if (c.history.length > 120) c.history.shift();
 }
+export function risk(g: Game, i: number) {
+  if (!g.climate) return 0;
+  const r = region(g, i),
+    coast = g.climate.scenario === 1 && i < 2;
+  const tide = coast ? Math.min(2, g.t / H / 36) : 0;
+  if (!coast && level(r) < (r.sea ? 2 : r.alt + 30)) return 0;
+  const height = g.sites.reduce(
+    (v, s) =>
+      s.city === i && s.on && s.kind === "levee" ? v + 3 * s.level : v,
+    0,
+  );
+  return Math.max(
+    0,
+    (coast ? tide - 1 : r.sea ? level(r) - 2 : level(r) - r.alt - 30) - height,
+  );
+}

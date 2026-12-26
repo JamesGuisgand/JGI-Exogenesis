@@ -18,3 +18,4 @@ Ajout du tableau de bord, du planificateur, du laboratoire local, du lexique et 
 Validation de la version 0.3.0-alpha.1 avec 80 tests, 200 années de jeu et import navigateur des quatre démos. Harmonisation des constantes du laboratoire et des notices des modules.
 ## Non publié · V0.4 — Stocks d’eau locaux, rejets et saturation des filtres.
 Climat • couplage industriel et scénarios. Hypothèses de jeu dans SCIENCE.md.
+0.4.0-alpha.1 • Grille, couches du globe, bilan multigaz, eau, missions, chantiers orbitaux et laboratoire. Voir docs/Guide-V0.4.md.

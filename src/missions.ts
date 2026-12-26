@@ -1,6 +1,6 @@
 import { H, initial, site, type Game } from "./data.ts";
 import { keys } from "./buildings.ts";
-import { region, level, mean } from "./climate.ts";
+import { region, risk, mean } from "./climate.ts";
 import { warehouse, move } from "./ledger.ts";
 import { ensure, indoor, room } from "./atmosphere.ts";
 export const titles = [
@@ -30,21 +30,6 @@ export function mission(id: number, d = 0, mode = 1, wall = Date.now()) {
   }
   c.focus = region(g).id;
   return g;
-}
-export function risk(g: Game, i: number) {
-  if (!g.climate) return 0;
-  const r = region(g, i),
-    coast = g.climate.scenario === 1 && i < 2;
-  const tide = coast ? Math.min(2, g.t / H / 36) : 0;
-  const height = g.sites.reduce(
-    (v, s) =>
-      s.city === i && s.on && s.kind === "levee" ? v + 3 * s.level : v,
-    0,
-  );
-  return Math.max(
-    0,
-    (coast ? tide - 1 : r.sea ? level(r) - 2 : level(r) - r.alt - 30) - height,
-  );
 }
 export function disabled(g: Game, s: Game["sites"][number]) {
   return (
@@ -141,4 +126,16 @@ export function targets(g: Game) {
     [n === 4 ? +c.study : g.money / H, n === 4 ? 1 : 100],
     [c.stable, [0, 24, 24, 336, 120][n]],
   ];
+}
+
+// A local discharge, separate from the sealed pilot pond. No cross-city draw.
+export function discharge(g: Game, i: number, grams: number) {
+  const r = region(g, i),
+    s = g.ind!.stores[i];
+  if (!Number.isSafeInteger(grams) || grams <= 0 || s.stock.water < grams)
+    return false;
+  move(g, s, "water", -grams, s.id, r.id + ".surface");
+  const phase = r.temp < 273.15 ? "ice" : "water";
+  r[phase] = String(BigInt(r[phase]) + BigInt(grams));
+  return true;
 }

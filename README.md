@@ -1,4 +1,8 @@
-# JGI Exogenesis · Atmospheric Genesis · 0.3.0-alpha.1
+# JGI Exogenesis · Climate Genesis · 0.4.0-alpha.1
+
+[Guide des missions](docs/Guide-V0.4.md) · [Science](SCIENCE.md) · [Validation](docs/Tests-V0.4.md) · [Performances](docs/Performances-V0.4.md)
+
+Node 24. Exécuter npm ci, npm test puis npm run build pour produire dist et Exogenesis-V0.4.html. Synchroniser Android avec npx cap sync android. Licence AGPL-3.0-only. Les sections antérieures décrivent les archives historiques.
 
 ## Import de Atmospheric Genesis · 0.3.0-alpha.1
 

@@ -34,3 +34,4 @@ Enregistrer les modifications disponibles sur la branche de développement lorsq
 - Documenter les sources par recette. Distinguer observations, résultats calculés, hypothèses et technologies spéculatives. Conserver les anciens modèles dans `docs/`. Ne pas anticiper la V2 ou la V3 sans mission correspondante.
 - Pour les vues et les livraisons, servir `dist/` sur le port 8144 et exécuter `node tests/web.mjs` avec `CHROMIUM` pointant sur le navigateur. Vérifier la PWA hors réseau, la suite moteur complète et la reconstruction depuis les sources, y compris depuis `history.bundle` lorsque fourni. Ne déclarer que les vérifications effectivement réalisées.
 V0.4 en préparation • Contrôler les bilans par ville et les réservoirs planétaires séparément.
+V0.4 • Tester également les 72 cellules, les quatre missions et les projections isolées. Exécuter node tests/bench4.mjs pour toute modification de performances.

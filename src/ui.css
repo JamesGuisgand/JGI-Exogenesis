@@ -1118,3 +1118,10 @@ input[type="range"] {
     font-size: 12px;
   }
 }
+.weatherOpen{color:#86efd1;background:linear-gradient(115deg,#12423e,#112634);margin-bottom:5px}
+.climate{font-size:14px;line-height:1.55;color:#c3d5e0}
+.climate article{border:1px solid #294454;padding:14px;margin:12px 0;border-radius:12px;background:#0e1e2d}
+.climate input{max-width:95px}
+.climate button{margin:2px}
+.chart4{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.modal .chart4 button{min-width:0;padding:0;justify-content:center;height:32px;font-size:clamp(9px,2.4vw,12px);color:white;margin:0;border:0;border-radius:3px}

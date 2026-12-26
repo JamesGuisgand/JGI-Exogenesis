@@ -95,3 +95,50 @@ test("franchissement de surcote et arrêt des ateliers", () => {
   run(g, 48 * H);
   assert(g.sites.every((s) => s.status !== "OK"));
 });
+import { forecast } from "../src/forecast.ts";
+import { discharge } from "../src/missions.ts";
+import { region, climateDay as stepDay } from "../src/climate.ts";
+test("prévision isolée avec même budget et mêmes mailles", () => {
+  const g = initial(4, 0, 0),
+    raw = encode(g),
+    x = forecast(g, 30, 0, 0);
+  assert.equal(encode(g), raw);
+  run(g, 720 * H);
+  assert.deepEqual(g.climate!.regions, x.regions);
+  assert.equal(x.budget, (g.money - initial(4, 0, 0).money) / H);
+});
+test("déversement local exactement débité et sans découvert", () => {
+  const g = initial(4, 0, 0),
+    r = region(g),
+    l = g.ind!.stores[0];
+  const before = BigInt(r.ice) + BigInt(l.stock.water);
+  assert(discharge(g, 0, 100000));
+  assert(!discharge(g, 0, 1e9));
+  assert.equal(before, BigInt(r.ice) + BigInt(l.stock.water));
+});
+test("effet de serre et albédo, énergie quotidienne résiduelle", () => {
+  const g = initial(4, 0, 0),
+    h = structuredClone(g),
+    k = structuredClone(g);
+  h.sky!.world.co2 = String(BigInt(h.sky!.world.co2) * 2n);
+  region(k).ice = String(BigInt(Math.round(region(k).area * 10000)));
+  const t = region(g).temp;
+  for (const x of [g, h, k]) stepDay(x);
+  assert(region(h).flux > region(g).flux);
+  assert(region(k).alpha > region(g).alpha);
+  const r = region(g);
+  assert(Math.abs(5e6 * (r.temp - t) + r.latent - r.flux * 86400) < 1e-5);
+});
+test("pause de chantier au premier lot achevé", () => {
+  const g = initial(4, 0, 0);
+  Object.assign(g.climate!.project, { on: true, target: 4 });
+  g.rules.push({
+    key: metricKeys.indexOf("climate.done"),
+    target: 1,
+    above: true,
+  });
+  run(g, 100 * H);
+  assert(g.paused);
+  assert.equal(g.t, 4 * H);
+});
+import { metricKeys } from "../src/data.ts";
