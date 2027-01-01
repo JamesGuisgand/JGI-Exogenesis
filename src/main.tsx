@@ -1,3 +1,4 @@
+import {Biosphere} from "./Biosphere"
 import { Home, Iris, Advisor } from "./tutorial/Iris";
 import type { Pilot } from "./tutorial/engine";
 import { ClimatePanel, steps } from "./ClimatePanel";
@@ -103,6 +104,7 @@ const nav = [
   "Statistiques|Statistics",
   "Atmosphère|Atmosphere",
   "Climat|Climate",
+  "Biosphère|Biosphere",
 ];
 const icons = [
   Globe2,
@@ -686,6 +688,7 @@ function App() {
               <Activity />
               {tr("Environnement|Environment")}
             </h3>
+            {g.ind && <button className="wide cropChoice" data-bio="open" onClick={()=>open(14)}><Leaf/>{tr("Biosphère|Biosphere")}</button>}
             {g.climate && (
               <button className="wide weatherOpen" onClick={() => open(13)}>
                 ◈　{tr("Climat|Climate")} · {mean(g).toFixed(1)} K
@@ -899,6 +902,7 @@ function App() {
                 <X />
               </button>
             </div>
+            {tab===14 && g.ind && <Biosphere g={g} tr={tr} act={act} open={open}/>}
             {tab === 13 && g.climate && (
               <ClimatePanel tr={tr} g={g} act={act} city={city} />
             )}
@@ -1437,7 +1441,7 @@ function App() {
                       const raw = await file.text(),
                         loaded = restore(raw),
                         i = nextSlot();
-                      if (JSON.parse(raw).v < 4)
+                      if (JSON.parse(raw).v < 5)
                         localStorage.setItem(key(i) + ".original", raw);
                       switchTo(i, loaded);
                     } catch {
@@ -1574,7 +1578,7 @@ function App() {
                 <button className="wide" onClick={() => U(!kelvin)}>
                   °C / K　·　{kelvin ? "K" : "°C"}
                 </button>
-                <p>JGI Exogenesis · 0.4.1 α · AGPL-3.0</p>
+                <p>JGI Exogenesis · 0.5.0 α · AGPL-3.0</p>
                 <p>
                   {tr(
                     "Glissez pour tourner, pincez pour zoomer. Les stocks de chaque colonie sont distincts. Une heure de jeu dure une minute à ×60. Ouvrez Archives pour changer de planète.|Drag to rotate and pinch to zoom. Colonies have separate stores. One game hour lasts one minute at ×60. Open Saves to change planets.",

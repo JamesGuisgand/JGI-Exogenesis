@@ -22,3 +22,6 @@ Climat • couplage industriel et scénarios. Hypothèses de jeu dans SCIENCE.md
 ## 0.4.1-alpha.1 · non publiée
 Premier contact, dix missions sur Mars et conseiller IRIS.
 V0.4.1 • relief réel agrégé, écoulement, projections cumulatives réduites, modes de lecture et contrôles sur douze profils. Voir CALIBRATION.md et PERFORMANCE.md.
+
+## Non publié • 0.5.0-alpha.1
+Serres et repas locaux, recyclage, quatre seuils, schéma industriel 5, comparaison sur sept jours, exercice IRIS Première récolte et deux instantanés.

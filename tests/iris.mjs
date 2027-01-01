@@ -19,7 +19,7 @@ try {
     p.setDefaultTimeout(5000);
     const hit = async (l) => (width === 390 ? l.tap() : l.click()),
       btn = (id) => p.locator('[data-tutorial-id="' + id + '"]');
-    await p.goto("file://" + process.cwd() + "/Exogenesis-V0.4.1.html");
+    await p.goto("file://" + process.cwd() + "/Exogenesis-V0.5.html");
     await p.screenshot({ path: "/tmp/menu" + width + ".png" });
     await hit(btn("start"));
     await p.waitForTimeout(500);

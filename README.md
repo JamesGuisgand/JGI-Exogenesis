@@ -1,10 +1,10 @@
-# JGI Exogenesis · Premier contact · 0.4.1-alpha.1
+# JGI Exogenesis · Biosphere Genesis · 0.5.0-alpha.1
 
-Lancer Exogenesis-V0.4.1.html puis choisir Apprendre à jouer. Revenir au menu via le logo. Voir TUTORIAL.md et CALIBRATION.md.
+Lancer Exogenesis-V0.5.html et choisir Première récolte. Dans les campagnes de 2400, ouvrir Biosphère. Voir [le guide et les essais](docs/Biosphere.md) et [le cahier des charges](docs/JGI-Exogenesis-V0.5-Cahier-des-charges.md).
 
 [Guide des missions](docs/Guide-V0.4.md) · [Science](SCIENCE.md) · [Validation](docs/Tests-V0.4.md) · [Performances](docs/Performances-V0.4.md)
 
-Node 24. Exécuter npm ci, npm test puis npm run build pour produire dist et Exogenesis-V0.4.1.html. Synchroniser Android avec npx cap sync android. Licence AGPL-3.0-only. Les sections antérieures décrivent les archives historiques.
+Node 24. Exécuter npm ci, npm test puis npm run build pour produire dist et Exogenesis-V0.5.html. Synchroniser Android avec npx cap sync android. Licence AGPL-3.0-only. Les sections antérieures décrivent les archives historiques.
 
 ## Import de Atmospheric Genesis · 0.3.0-alpha.1
 

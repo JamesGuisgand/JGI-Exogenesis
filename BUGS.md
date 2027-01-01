@@ -9,3 +9,5 @@
 V0.4 • Électricité encore mutualisée, rejets sans limite de capacité.
 V0.4 • Mailles de 30°, relief et côtes illustratifs, flux de phase plafonnés, écran et miroir non dimensionnés en orbite. À longue échéance le laboratoire saute les années antérieures à la dernière décennie. La carte naturelle terrestre garde la côte de la texture initiale. Les anciennes métriques climatiques inexistantes peuvent apparaître à zéro. SDK Android non validé.
 0.4.1 • Les simulations restent à 72 mailles. Reprise des gestes du globe depuis zéro si rechargement au premier écran. Les commandes groupées ne reconnaissent pas tous les parcours manuels. Les anciennes altitudes restent distinctes de la couche moderne. Traduction incomplète. SDK absent. Ne pas confondre projection réduite avec prévision de viabilité.
+
+0.5 • Comparateur synchrone. Anciennes colonies terrestres sans nutriments dépendantes des transferts. Les métriques ajoutées aux anciennes lignes sont complétées à zéro pour compatibilité, sans valeur observationnelle. Pas de validation tactile. Voir docs/Biosphere.md.

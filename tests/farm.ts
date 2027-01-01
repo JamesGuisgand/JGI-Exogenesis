@@ -114,3 +114,46 @@ for (const x of [0, 1])
       assert.equal(g.t, 288 * H);
       assert.equal(g.sky.rooms[0].bed.missed, 0);
     });
+import { compareFood } from "../src/foodPlan.ts";
+test("comparaison isolée et prévision 24 h fidèle", () => {
+  const g = exercise();
+  g.sites[3].on = true;
+  g.sky.rooms[0].bed.auto = true;
+  const snapshot = encode(g),
+    base = compareFood(g, 0, 0, 24);
+  for (const plan of [1, 2, 3])
+    assert.equal(compareFood(g, 0, plan).reason, "");
+  assert.equal(encode(g), snapshot);
+  jump(g, 24 * H);
+  assert.equal(base.stock, g.ind.stores[0].stock.food);
+  assert.equal(base.harvest, g.sky.rooms[0].bed.harvested);
+});
+test("serre sans puissance, aucune récolte", () => {
+  const g = exercise();
+  g.sites[3].on = true;
+  g.ind.stores[0].stock.co2 = 10000;
+  g.ind.stores[0].battery = 0;
+  for (const s of g.sites) if (s.kind === "solar") s.on = false;
+  jump(g, H);
+  assert.equal(g.sky.rooms[0].bed.lots, 0);
+  assert.equal(g.sites[3].status, "kW");
+});
+test("recyclage • les résidus ne disparaissent pas", () => {
+  const g = initial(4),
+    l = g.ind.stores[0],
+    s = site(7, 0);
+  s.status = "OK";
+  g.sites.push(s);
+  l.stock.bio = 300;
+  const old = { ...l.stock };
+  finishCrop(g, 0);
+  assert.deepEqual(
+    [
+      l.stock.bio,
+      l.stock.water - old.water,
+      l.stock.co2 - old.co2,
+      old.o2 - l.stock.o2,
+    ],
+    [0, 180, 440, 320],
+  );
+});

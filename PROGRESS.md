@@ -60,3 +60,5 @@ feature/v0.4.1-climate-stabilization depuis develop 4041a6c, arbre local cf62ace
 01/01/2027 • feature/v0.5-biosphere-genesis depuis develop 9fc9677. Cahier validé comme cible de travail, lot A. 104 tests de référence réussis, profils rejoués. Git HTTPS local bloqué par TLS, synchronisation via connecteur. Suite : serre et bilan des repas.
 
 01/01/2027 • Lot B après 6ea74a8. Schéma 5, serre partagée, filtre, repas et exercice sur le moteur. 114/114 tests et build réussis. Suite intégrer les écrans et vérifier hors ligne.
+
+01/01/2027 • feature/v0.5-biosphere-genesis, après f53e259. Lot C partiel. Biosphere.tsx, foodPlan.ts, sauvegardes et tutoriel, deux démos et guide docs/Biosphere.md. 117 tests et 28 rendus statiques OK, compilation web et cap sync OK. Chromium local absent, serveur inaccessible au navigateur distant. Prochaine action, recette interactive puis validation sur téléphone avant intégration. Lot D en attente.

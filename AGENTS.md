@@ -36,3 +36,5 @@ Enregistrer les modifications disponibles sur la branche de développement lorsq
 V0.4 en préparation • Contrôler les bilans par ville et les réservoirs planétaires séparément.
 V0.4 • Tester également les 72 cellules, les quatre missions et les projections isolées. Exécuter node tests/bench4.mjs pour toute modification de performances.
 0.4.1 • Rejouer tests/iris.mjs, tests/profiles.mjs et tests/calibrate.mjs. Ne pas modifier les grilles générées sans scripts/relief.py et les contrôles de provenance.
+
+0.5 • Rejouer node tests/render.mjs et node tests/harvest.mjs avec les contrôles V0.4.1. Respecter les bilans documentés dans SCIENCE.md.

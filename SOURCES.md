@@ -69,3 +69,5 @@ Fichiers primaires dans scripts/dem-urls.txt, empreintes dans scripts/dem-sha256
 - [Barnes et al., 2014](https://richard.science/sci/2014_barnes_depressions_published.pdf), Priority-Flood. Les dépressions n’ont pas été comblées dans ce jeu.
 - [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html), [NASA LRO, guide éducatif](https://science.nasa.gov/wp-content/uploads/2024/01/lro-educator-resource-kit.pdf), [NASA CERES](https://ceres.larc.nasa.gov/images/Earth_Energy_Budget_Diagram_Litho_Handout.pdf).
 Réponse thermique de référence • [GIEC AR6, groupe I, ch. 7](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter07.pdf), réponse de Planck. La relaxation du jeu est une approximation propre au projet.
+
+0.5 • [ESA, MELiSSA](https://sdg.esa.int/activity/melissa-4136), consulté le 01/01/2027. Inspiration générale pour les échanges de ressources en boucle. Aucun coefficient agricole du jeu ne provient de cette page. Voir SCIENCE.md.

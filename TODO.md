@@ -8,3 +8,5 @@
 Valider les bilans hydriques, la résolution des régions et les limites lunaires.
 V0.4 • Ajouter bathymétrie réelle, ruissellement, transfert entre bassins, bilan des dômes, emprises orbitales, instrumentation des workers, traduction anglaise et fiches détaillées.
 Après Premier contact • tester avec de vrais débutants, améliorer les indices sur les actions manuelles, tester le Poco M7, compléter les traductions, calibrer sur Diviner, étudier 288 mailles en conservant masses et références de sauvegarde. Ensuite seulement préparer la biosphère.
+
+0.5 • Tester le tutoriel sur navigateur, la PWA hors ligne et Android. Rendre asynchrone le comparateur, ajouter une filière de nutriments terrestre pour les anciennes sauvegardes et instrumenter les coûts. Approfondir les pénuries puis le lot D.

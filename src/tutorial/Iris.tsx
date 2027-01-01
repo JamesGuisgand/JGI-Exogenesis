@@ -1,3 +1,4 @@
+import {Course} from "../Biosphere"
 import React, { useState } from "react";
 import {
   type Pilot,
@@ -27,10 +28,12 @@ type Props = {
   language: () => void;
 };
 export function Home({ g, tr, open, start, language }: Props) {
+  const [course,training]=useState(false)
+  if(course)return <div className="launch"><div className="launchBody"><Course tr={tr} exit={()=>training(false)}/></div></div>
   return (
     <div className="launch">
       <div className="launchBody">
-        <div className="eyeline">JGI　/　EXOGENESIS　　 0.4.1 α</div>
+        <div className="eyeline">JGI　/　EXOGENESIS　　 0.5.0 α</div>
         <h1>{tr("Premier contact|First contact")}</h1>
         <p>
           {tr(
@@ -52,6 +55,7 @@ export function Home({ g, tr, open, start, language }: Props) {
             </small>
           </div>
         </button>
+        <button className="wide cropChoice" data-course="start" onClick={()=>training(true)}>✦　{tr("Première récolte · mini-jeu IRIS|First harvest · IRIS mini-game")} →</button>
         <div className="launchLinks">
           {[
             [

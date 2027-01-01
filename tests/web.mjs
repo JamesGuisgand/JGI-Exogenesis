@@ -19,7 +19,7 @@ try {
     await p.goto(
       width === 390
         ? "http://127.0.0.1:8144/"
-        : "file://" + process.cwd() + "/Exogenesis-V0.4.1.html",
+        : "file://" + process.cwd() + "/Exogenesis-V0.5.html",
     );
     await p.waitForSelector("canvas");await p.locator("[data-tutorial-id=menu0]").click();
     await p.waitForTimeout(600);
