@@ -67,6 +67,7 @@ function describe(pool: Mix | Exact, coefficient: number, pressure?: number) {
   return { ...state, p, partial };
 }
 export const volumeUnit = (R * 293.15) / 2.56;
+import { bed,duration } from "./farm.ts";
 export function room(earth = false, filled = true) {
   const air = empty();
   if (filled) {
@@ -74,7 +75,7 @@ export function room(earth = false, filled = true) {
     air.n2 = earth ? 866250 : 394625;
   }
   return {
-    air,
+    air,bed:bed(),
     volume: volumeUnit,
     temp: 293.15,
     limit: 120000,
@@ -348,7 +349,7 @@ export const airKeys = [
   "climate.done",
   "climate.water",
   "climate.co2",
-  "battery.kwh",
+  "battery.kwh","farm.food","farm.ready","farm.hunger","farm.harvest",
 ];
 export const airNames = [
   "Extérieur · Pa|Outside · Pa",
@@ -368,7 +369,7 @@ export const airNames = [
   "Projet 0/1",
   "Aquifère kg",
   "CO₂ kg",
-  "Batterie kWh",
+  "Batterie kWh","Rations kg|Food kg","Récolte prête 0/1|Ready 0/1","Faim h|Hunger h","Récoltes kg|Harvest kg",
 ];
 export function airValues(g: Game, i = 0) {
   const a = ensure(g),
@@ -398,7 +399,7 @@ export function airValues(g: Game, i = 0) {
           ),
           Number(region(g, i).ground) / 1000,
           Number(a.world.co2) / 1000,
-          g.ind!.stores[0].battery / 1000,
+          g.ind!.stores[0].battery / 1000,g.ind!.stores[i].stock.food/1000,+(c.bed.age>=duration(c.bed)),c.bed.hunger,c.bed.harvested/1000,
         ]
       : []),
   ];

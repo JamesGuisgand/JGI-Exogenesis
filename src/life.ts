@@ -134,6 +134,7 @@ export function ventLeak(g: Game, i: number, recovery: number) {
     if (q > saved) external(a, g.t, k, BigInt(q - saved), "c" + i + ".hab");
   }
 }
+import {meals} from "./farm.ts"
 export function lifeHour(g: Game) {
   const a = ensure(g);
   let left = g.pop,
@@ -166,6 +167,7 @@ export function lifeHour(g: Game) {
     if(raw){move(g,store,"water",-raw,store.id,from);store.out.water+=raw;c.drinking+=raw}
     const used=Math.min(c.drinking,need);c.drinking-=used;c.waste+=used;g.ind!.consumed.water+=used;c.dry=used<need
     if(c.dry)severe=true
+    meals(g,i)
     const m = Math.min(
       c.crew,
       Math.floor(c.food / 9),

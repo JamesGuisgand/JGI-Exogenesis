@@ -92,6 +92,7 @@ export function telemetry(g: Game) {
   ];
 }
 // Une clôture par heure, lots atomiques. Aucun stock intermédiaire fictif.
+import {grow,finishCrop} from "./farm.ts"
 export function processHour(g: Game) {
   const a = g.ind!,
     central = a.stores[0],
@@ -102,8 +103,9 @@ export function processHour(g: Game) {
       generation + Math.floor((battery * 0.9) / 1000),
     );
   let remaining = available,
-    green = 0,
+
     hab = 0;
+  for(const r of ensure(g).rooms)r.bed.rate=0
   a.blocked = 0;
   for (const s of a.stores) for (const k of ids) s.in[k] = s.out[k] = 0;
   for (const [idx, s] of [...g.sites.entries()].sort(
@@ -232,16 +234,9 @@ export function processHour(g: Game) {
         l.out[k] += q;
       }
     } else if (s.kind === "green") {
-      const q = 2000 * s.level;
-      if (l.stock.water < q) {
-        fail("− water");
-        continue;
-      }
-      move(g, l, "water", -q, l.id, "Serre");
-      l.out.water += q;
-      a.consumed.water += q;
-      ensure(g).rooms[s.city].waste += q;
-      green += s.level;
+      const start=ensure(g).rooms[s.city].bed.rate;const why=grow(g,s.city,s.level)
+      if(why){fail(why);continue}
+      s.actual=(ensure(g).rooms[s.city].bed.rate-start)*30
     } else if (s.kind === "hab" || s.kind === "bunker")
       hab += b[s.id][6] * s.level;
     remaining -= power;
@@ -272,6 +267,6 @@ export function processHour(g: Game) {
   a.energy += generation;
   a.spent += used;
   g.money = Math.max(0, g.money - (used * 50000 * H) / 1000000);
-  g.bio = Math.min(1000 * H, g.bio + green * 5 * H);
+  for(const [i,c] of ensure(g).rooms.entries())if(c.bed.lots||a.stores[i].stock.bio)finishCrop(g,i)
   return { hab, short: false };
 }

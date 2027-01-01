@@ -87,7 +87,7 @@ export function restore(raw: string): Game {
         if (!legacy[j.id]) throw Error("Legacy job");
         j.id = keys.indexOf(legacy[j.id]);
       }
-  } else if (g.v === 2 || g.v === 3 || g.v === 4) {
+  } else if (g.v === 2 || g.v === 3 || g.v === 4 || g.v === 5) {
     if (g.campaign) g.w = campaigns.indexOf(g.campaign);
     if (g.research) g.tech = g.research.map((k: string) => projects.indexOf(k));
     delete g.campaign;
@@ -140,6 +140,11 @@ export function restore(raw: string): Game {
       ))
   )
     throw Error("Climate");
+  if(g.v===4 && g.ind){
+    for(const c of g.sky.rooms)c.bed=room().bed;
+    if(!g.metricOrder)for(const h of g.history)if(h.length===metrics.length-3)h.push(0,0,0,0)
+    g.v=5
+  }
   if (g.metricOrder) {
     for (const s of [...g.sites, ...g.rules]) {
       s.key = metricKeys.indexOf(s.metric);
@@ -178,7 +183,7 @@ export function restore(raw: string): Game {
   const a = initial();
   shape(g, a);
   if (
-    g.v !== (g.ind ? 4 : 2) ||
+    g.v !== (g.ind ? 5 : 2) ||
     !idx(g.w, worlds.length) ||
     !idx(g.d, profiles.length) ||
     ![1, 60, 600, 3600].includes(g.speed) ||
@@ -305,6 +310,9 @@ export function restore(raw: string): Game {
       c.waste ??= 0;
       c.dry ??= false;
       shape(c, room());
+      shape(c.bed,room().bed)
+      for(const v of Object.values(c.bed))if(typeof v!=="boolean"&&(!Number.isSafeInteger(v)||Number(v)<0))throw Error("Crop")
+      if(c.bed.age>(c.bed.slow?16:8)||c.bed.lots>100000000)throw Error("Crop bounds")
       if ([c.clean, c.drinking, c.waste].some((x) => !n(x) || x < 0))
         throw Error("Water");
       if (
@@ -438,7 +446,7 @@ export function write(key: string, g: Game, storage = localStorage) {
       old = restore(prev);
     } catch {}
     if (!old) throw Error("Preserve unreadable original");
-    if (JSON.parse(prev).v < 4 && !storage.getItem(key + ".original"))
+    if (JSON.parse(prev).v < 5 && !storage.getItem(key + ".original"))
       storage.setItem(key + ".original", prev);
     storage.setItem(key + ".bak", prev);
   }

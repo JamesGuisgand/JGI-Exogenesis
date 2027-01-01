@@ -46,7 +46,7 @@ export function ledger(w: number, mode: number) {
     water: 2400000,
     n2: 900000,
     o2: 90000,
-    food: 150000,
+    food: 150000,nut:10000,
     parts: 5000,
   });
   return {

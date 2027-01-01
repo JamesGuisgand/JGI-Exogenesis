@@ -134,7 +134,7 @@ export const start = (w: number) => Date.UTC(worlds[w].year, 0, 1);
 export function initial(w = 0, d = 0, wall = Date.now(), mode = 1) {
   const earth = worlds[w].id === "earth";
   return {
-    v: w >= 4 ? 4 : 2, climate:w>=4?seed(w-4):null,
+    v: w >= 4 ? 5 : 2, climate:w>=4?seed(w-4):null,
     sky: w >= 4 ? globalState(w - 4) : null,
     ind: (w >= 4 ? ledger(w, mode) : null) as Ledger | null,
     w,

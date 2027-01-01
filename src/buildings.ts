@@ -64,7 +64,7 @@ const original = [
     -8,
     0,
     2,
-    "Restauration à ciel ouvert sur Terre, sous abri ailleurs. +0,5 point/h.|Open restoration on Earth, enclosed elsewhere. +0.5 point/h.",
+    "2400 · CO₂ + eau + nutriments → cultures et O₂. Voir Biosphère. Avant 2400, indice +0,5 point/h.|2400 · CO₂ + water + nutrients → crops and O₂. See Biosphere. Earlier campaigns +0.5 points/h.",
   ],
   [
     "Refuge enterré|Buried shelter",
